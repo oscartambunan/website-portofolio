@@ -6,9 +6,9 @@ interface TechBadgeProps {
 export default function TechBadge({ name, variant = 'default' }: TechBadgeProps) {
   const variantStyles = {
     default:
-      'bg-surface text-text-secondary border-border-subtle',
+      'bg-[#1e354d] text-slate-200 border-[#355577]',
     accent:
-      'bg-accent-muted text-accent border-accent/20',
+      'bg-[#1f3d5e] text-sky-200 border-[#3f6894]',
   };
 
   return (

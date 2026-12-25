@@ -1,489 +1,150 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import {
-  Server,
-  PieChart,
-  ArrowUpRight,
-  ArrowLeft,
-  X,
-} from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
+import { Server, PieChart, ArrowUpRight } from 'lucide-react';
 import AnimatedSection from '@/components/ui/AnimatedSection';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { useLanguage } from '@/context/LanguageContext';
+import {
+  INFRA_SHEETS,
+  ASSET_ALLOCATIONS,
+  assetPieGradient,
+  type CardId,
+} from '@/data/infrastructure';
 
-type CardId = 'hardware-systems' | 'asset';
+const AboutSpecSheet = dynamic(() => import('@/components/sections/AboutSpecSheet'), {
+  loading: () => (
+    <div
+      className="min-h-[380px] w-full rounded-2xl bg-[#111114] border border-blue-200/[0.1]"
+      aria-hidden="true"
+    />
+  ),
+});
 
-interface SpecRow {
-  label: string;
-  value: string;
-}
-
-interface SpecSection {
-  title: string;
-  rows: SpecRow[];
-}
-
-interface CardHighlight {
-  label?: string;
-  value: string;
-  sub?: string;
-}
-
-interface CardData {
+interface PillarItem {
   id: CardId;
+  index: string;
   title: string;
-  summary: string;
   wallpaper: string;
   icon: typeof Server;
-  highlights: CardHighlight[];
-  sheetTitle: string;
-  sheetSubtitle: string;
-  sections: SpecSection[];
 }
 
-const CARDS: CardData[] = [
+const PILLARS: PillarItem[] = [
   {
     id: 'hardware-systems',
+    index: '01',
     title: 'Hardware & Systems Infrastructure',
-    summary: '8 Cores Dedicated CPU • Proxmox VE • FTTH 150 Mbps',
     wallpaper: '/images/wallpapers/odc-hardware.webp',
     icon: Server,
-    highlights: [
-      { value: '8 Cores CPU' },
-      { value: '16 GB RAM' },
-      { value: 'Proxmox VE' },
-      { value: '150 Mbps FTTH' },
-    ],
-    sheetTitle: 'Hardware & Systems Infrastructure',
-    sheetSubtitle: 'Spesifikasi teknis komputasi fisik host mandiri, virtualisasi Proxmox VE, layanan cloud mandiri, dan jaringan serat optik FTTH',
-    sections: [
-      // 1. Processor & Performa
-      {
-        title: 'Spesifikasi Prosesor & Performa',
-        rows: [
-          {
-            label: 'Jumlah Inti Komputasi (Cores / Threads)',
-            value: '8 Cores / 8 Threads Dedicated',
-          },
-          {
-            label: 'Kecepatan Bus',
-            value: '8 GT/s',
-          },
-          {
-            label: 'TDP (Thermal Design Power)',
-            value: '35 W',
-          },
-          {
-            label: 'Arsitektur Instruksi',
-            value: 'x86_64 (64-bit Architecture)',
-          },
-          {
-            label: 'Sistem Operasi Host',
-            value: 'Ubuntu 22.04 LTS Server (Linux 5.15+ Headless)',
-          },
-        ],
-      },
-      // 2. Memory & Storage
-      {
-        title: 'Spesifikasi Memori & Penyimpanan',
-        rows: [
-          {
-            label: 'Kapasitas Memori Utama (RAM)',
-            value: '16 GB',
-          },
-          {
-            label: 'Tipe & Kecepatan Memori',
-            value: 'DDR4 2400 MHz (1.2V / 1.5V)',
-          },
-          {
-            label: 'Konfigurasi Saluran Memori',
-            value: 'Dual-Channel (2x 8 GB DIMM)',
-          },
-          {
-            label: 'Total Kapasitas Penyimpanan',
-            value: '3 TB (Hybrid Multi-Tier Storage)',
-          },
-          {
-            label: 'Penyimpanan Primer (OS Boot Drive)',
-            value: '128 GB SSD High-Speed NVMe/SATA',
-          },
-          {
-            label: 'Penyimpanan Sekunder (Data Mass Storage)',
-            value: '2 TB HDD 7200 RPM',
-          },
-          {
-            label: 'Penyimpanan Tambahan (Expansion)',
-            value: '1 TB High-Density Storage',
-          },
-        ],
-      },
-      // 3. Graphics & Output
-      {
-        title: 'Grafis Prosesor & Antarmuka Layar',
-        rows: [
-          {
-            label: 'Dukungan DirectX*',
-            value: '12',
-          },
-          {
-            label: 'Dukungan OpenGL*',
-            value: '4.5',
-          },
-          {
-            label: 'Dukungan Vulkan*',
-            value: 'Ya',
-          },
-          {
-            label: 'Antarmuka Output Tampilan',
-            value: 'HDMI & DisplayPort Dual 4K @ 60Hz',
-          },
-        ],
-      },
-      // 4. Hardware Virtualization & Instruction Extensions
-      {
-        title: 'Teknologi Canggih & Virtualisasi Hardware',
-        rows: [
-          {
-            label: 'Memori Intel® Optane™ Didukung',
-            value: 'Tidak',
-          },
-          {
-            label: 'Intel® Turbo Boost Technology',
-            value: 'Tidak',
-          },
-          {
-            label: 'Intel® Hyper-Threading Technology',
-            value: 'Ya',
-          },
-          {
-            label: 'Intel® TSX-NI',
-            value: 'Tidak',
-          },
-          {
-            label: 'Intel® 64',
-            value: 'Ya',
-          },
-          {
-            label: 'Set Instruksi',
-            value: '64-bit',
-          },
-          {
-            label: 'Ekstensi Set Instruksi',
-            value: 'Intel® SSE4.1, Intel® SSE4.2, Intel® AVX2',
-          },
-          {
-            label: 'Keadaan Diam (Idle States)',
-            value: 'Ya',
-          },
-          {
-            label: 'Enhanced Intel SpeedStep® Technology',
-            value: 'Ya',
-          },
-          {
-            label: 'Intel® Virtualization Technology (VT-x)',
-            value: 'Ya',
-          },
-          {
-            label: 'Intel® Virtualization Technology for Directed I/O (VT-d)',
-            value: 'Ya',
-          },
-          {
-            label: 'Intel® VT-x dengan Extended Page Tables (EPT)',
-            value: 'Ya',
-          },
-        ],
-      },
-      // 5. Virtualization Hypervisor Base
-      {
-        title: 'Platform Virtualisasi (Hypervisor Base)',
-        rows: [
-          {
-            label: 'Platform Hypervisor',
-            value: 'Proxmox VE (Type-1 Bare-Metal Hypervisor)',
-          },
-          {
-            label: 'Mesin Virtualisasi',
-            value: 'KVM Virtual Machines & Isolated LXC Containers',
-          },
-          {
-            label: 'Sistem Operasi Dasar Host',
-            value: 'Debian Linux 64-bit Enterprise Kernel',
-          },
-          {
-            label: 'Alokasi Sumber Daya Fisik',
-            value: '8 Cores Dedicated CPU, 16 GB DDR4 RAM, 3 TB Storage Array',
-          },
-          {
-            label: 'Konsumsi Daya Operasional',
-            value: '35W TDP (Efisiensi Tinggi Operasional 24/7)',
-          },
-        ],
-      },
-      // 6. Self-Hosted Applications & Services Stack
-      {
-        title: 'Layanan & Aplikasi Mandiri (Self-Hosted Stack)',
-        rows: [
-          {
-            label: 'Server & Web Manager',
-            value: 'aaPanel (LEMP Stack, Nginx Web Server, PHP, MySQL, Reverse Proxy)',
-          },
-          {
-            label: 'Konektivitas Masuk Eksternal',
-            value: 'Cloudflare Tunnel (cloudflared daemon - Bypass CGNAT tanpa port publik)',
-          },
-          {
-            label: 'Private Cloud Storage',
-            value: 'Nextcloud (Sinkronisasi berkas & penyimpanan privat mandiri di atas storage 3TB)',
-          },
-          {
-            label: 'Penyaring DNS Lokal',
-            value: 'AdGuard Home DNS (Pemblokiran iklan & pelacak jaringan lokal)',
-          },
-          {
-            label: 'Upstream DNS Fallback',
-            value: 'Cloudflare 1.1.1.1 & Google 8.8.8.8 (Resolusi Tercepat Otomatis)',
-          },
-        ],
-      },
-      // 7. Network FTTH & Bandwidth
-      {
-        title: 'Spesifikasi Sambungan & Bandwidth FTTH',
-        rows: [
-          {
-            label: 'Penyedia Layanan Internet (ISP)',
-            value: 'PT Ekamas Mora Republik Tbk',
-          },
-          {
-            label: 'Tipe Infrastruktur Jaringan',
-            value: 'FTTH GPON (Fiber To The Home Direct Optical Link)',
-          },
-          {
-            label: 'Kecepatan Bandwidth',
-            value: '150 Mbps Simetris (Download & Upload)',
-          },
-          {
-            label: 'Latensi Rata-Rata Gateway',
-            value: '~1 ms (Local Fiber Gateway Depok)',
-          },
-          {
-            label: 'Packet Loss',
-            value: '0.00% (High Integrity Carrier Optical Link)',
-          },
-        ],
-      },
-      // 8. Routing, DNS & Keamanan Jaringan
-      {
-        title: 'Routing, DNS & Keamanan Jaringan',
-        rows: [
-          {
-            label: 'DNS Primer Jaringan',
-            value: 'AdGuard Home DNS (Pemblokir iklan & tracker jaringan lokal)',
-          },
-          {
-            label: 'Upstream DNS Resolver',
-            value: 'Cloudflare 1.1.1.1 / Google 8.8.8.8 (Auto-Switching Tercepat)',
-          },
-          {
-            label: 'Antarmuka Jaringan Fisik LAN',
-            value: 'Full Gigabit Ethernet (1000BASE-T Cat6e RJ45)',
-          },
-          {
-            label: 'Tipe Pengalamatan IP Publik',
-            value: 'IPv4 Carrier-Grade NAT (CGNAT) Protected',
-          },
-          {
-            label: 'Port Terbuka Masuk (Inbound)',
-            value: '0 Ports Open (Keamanan tanpa port forwarding)',
-          },
-          {
-            label: 'Akses Masuk Jarak Jauh',
-            value: 'Cloudflare Encrypted Tunnel (Mem-bypass CGNAT secara aman)',
-          },
-        ],
-      },
-    ],
   },
   {
     id: 'asset',
+    index: '02',
     title: 'Asset Management',
-    summary: 'Portofolio Multi-Aset',
     wallpaper: '/images/wallpapers/asset-management.webp',
     icon: PieChart,
-    highlights: [
-      { value: 'Danamas 46.6%' },
-      { value: 'Deposito 20.3%' },
-      { value: 'Saham 18.6%' },
-      { value: 'Valas 14.5%' },
-    ],
-    sheetTitle: 'Asset Management & Treasury Specifications',
-    sheetSubtitle: 'Distribusi alokasi modal portofolio multi-aset & tata kelola risiko',
-    sections: [
-      {
-        title: 'Distribusi Alokasi Portofolio',
-        rows: [
-          {
-            label: 'Reksa Dana Pendapatan Tetap',
-            value: 'PT Sinarmas Asset Management - Danamas Stabil',
-          },
-          {
-            label: 'Deposito Perbankan Berjangka',
-            value: 'PT Krom Bank Indonesia Tbk 7.5% p.a.',
-          },
-          {
-            label: 'Obligasi Korporasi',
-            value: 'PT Indah Kiat Pulp & Paper Tbk - INKP Kupon 6.5%',
-          },
-          {
-            label: 'Obligasi Negara Ritel',
-            value: 'Pemerintah Republik Indonesia - ORI-29T6',
-          },
-          {
-            label: 'Saham Domestik IDX',
-            value: 'Portofolio Saham Fundamental Terpilih IDX',
-          },
-          {
-            label: 'Indeks Saham Global AS',
-            value: 'BlackRock iShares Core S&P 500 ETF - IVV',
-          },
-          {
-            label: 'Cadangan Kas Valuta Asing',
-            value: 'Likuiditas Kas Multi-Currency SGD & MYR',
-          },
-        ],
-      },
-      {
-        title: 'Metodologi & Tata Kelola Modal',
-        rows: [
-          {
-            label: 'Tujuan Alokasi Modal',
-            value: 'Capital Preservation & Sustainable Growth',
-          },
-          {
-            label: 'Profil Risiko Portofolio',
-            value: 'Konservatif - Moderat Berimbang - 70.4% Pendapatan Tetap & Kas',
-          },
-          {
-            label: 'Frekuensi Peninjauan & Rebalancing',
-            value: 'Kuartalan - Evaluasi Makro Berkala',
-          },
-          {
-            label: 'Kerangka Analisis Ekuitas',
-            value: 'Valuasi Fundamental Terarah',
-          },
-        ],
-      },
-    ],
   },
 ];
 
-const ASSET_ALLOCATIONS = [
-  { label: 'PT Sinarmas Asset Management - Danamas Stabil', percent: 46.6, color: '#38bdf8' },
-  { label: 'Deposito Krom Bank 7.5%', percent: 20.3, color: '#6366f1' },
-  { label: 'Saham Domestik IDX', percent: 12.7, color: '#f59e0b' },
-  { label: 'Cadangan Kas Valas SGD & MYR', percent: 11.0, color: '#10b981' },
-  { label: 'BlackRock S&P 500 ETF IVV', percent: 5.9, color: '#a855f7' },
-  { label: 'Obligasi INKP Kupon 6.5%', percent: 2.9, color: '#f43f5e' },
-  { label: 'Obligasi Negara ORI-29T6', percent: 0.6, color: '#ec4899' },
-];
-
-const assetPieGradient = (() => {
-  let currentAngle = 0;
-  const gradientStops = ASSET_ALLOCATIONS.map((item) => {
-    const startAngle = currentAngle;
-    const endAngle = currentAngle + (item.percent / 100) * 360;
-    currentAngle = endAngle;
-    return `${item.color} ${startAngle.toFixed(2)}deg ${endAngle.toFixed(2)}deg`;
-  });
-  return `conic-gradient(${gradientStops.join(', ')})`;
-})();
-
 export default function AboutSection() {
   const { t } = useLanguage();
-  const [selectedId, setSelectedId] = useState<CardId | null>(null);
+  const [activeId, setActiveId] = useState<CardId>('hardware-systems');
+  const [expandedId, setExpandedId] = useState<CardId | null>(null);
+  const [mobileSelectedId, setMobileSelectedId] = useState<CardId | null>(null);
+  const blockRefs = useRef<Record<CardId, HTMLDivElement | null>>({
+    'hardware-systems': null,
+    asset: null,
+  });
 
-  const selectedCard = CARDS.find((c) => c.id === selectedId) || null;
-
-  // Smooth scroll into view when a card is clicked, and support Escape key to close
+  // Automatically swap the sticky left image as the desktop user scrolls through right text
   useEffect(() => {
-    if (!selectedId) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('data-pillar-id') as CardId | null;
+            if (id) setActiveId(id);
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -45% 0px', threshold: 0 }
+    );
 
+    PILLARS.forEach((p) => {
+      const el = blockRefs.current[p.id];
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!mobileSelectedId) return;
     const section = document.getElementById('infrastructure');
     if (section) {
-      const navbarOffset = 70;
-      const secTop = section.getBoundingClientRect().top + window.scrollY - navbarOffset;
-      window.scrollTo({ top: Math.max(0, secTop), behavior: 'smooth' });
+      const top = section.getBoundingClientRect().top + window.scrollY - 72;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedId(null);
-      }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileSelectedId(null);
     };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileSelectedId]);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [selectedId]);
+  const activePillar = PILLARS.find((p) => p.id === activeId) || PILLARS[0];
+  const mobileSelectedPillar = PILLARS.find((p) => p.id === mobileSelectedId) || null;
 
-  // Helper render for card: works seamlessly for both the 2-column grid and the focused detail view
-  const renderCard = (card: CardData, isSingleView = false) => {
-    const Icon = card.icon;
+  const renderMobileCard = (pillar: PillarItem, isSingleView = false) => {
+    const Icon = pillar.icon;
 
     return (
-      <div
-        key={card.id}
-        onClick={() => setSelectedId(card.id)}
-        className={`rounded-xl sm:rounded-2xl border bg-[#070c18] overflow-hidden shadow-2xl flex flex-col justify-between relative group transition-all duration-300 p-3 sm:p-5 cursor-pointer ${
-          isSingleView
-            ? 'border-white/40 shadow-2xl shadow-black/60 ring-1 ring-white/20 min-h-[170px] sm:min-h-[200px]'
-            : 'border-white/15 hover:border-white/40 hover:shadow-2xl hover:shadow-black/40 hover:-translate-y-1.5 min-h-[180px] sm:min-h-[220px]'
-        }`}
+      <button
+        type="button"
+        key={pillar.id}
+        onClick={() => setMobileSelectedId(pillar.id)}
+        className={`w-full text-left rounded-2xl border bg-[#0d0d0d] overflow-hidden flex flex-col justify-between relative group transition-[transform,border-color] duration-300 p-4 cursor-pointer ${isSingleView
+          ? 'border-[#c5a059]/60 ring-1 ring-blue-400/25 min-h-[180px]'
+          : 'border-white/25 hover:border-[#c5a059]/70 min-h-[190px] active:scale-[0.99]'
+          }`}
       >
-        {/* Full Background Wallpaper */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={card.wallpaper}
-          alt={card.title}
-          className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110 pointer-events-none"
+          src={pillar.wallpaper}
+          alt={pillar.title}
+          className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 pointer-events-none"
         />
-        {/* Dark Gradient Overlay for optimal contrast and readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050b14]/95 via-[#050b14]/85 to-[#050b14]/65 pointer-events-none" />
+        <div className="absolute inset-0 bg-[#08080a]/72 pointer-events-none" />
 
-        {/* Top Header: Arrow in top right */}
-        <div className="relative z-10 flex items-center justify-end">
-          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/80 border border-white/20 flex items-center justify-center text-slate-300 group-hover:text-white group-hover:border-white/40 transition-colors">
-            <ArrowUpRight className="w-3 h-3 sm:w-4 sm:h-4" />
+        <div className="relative z-10 flex items-center justify-end w-full">
+          <div className="w-8 h-8 rounded-full bg-white/15 border border-white/30 flex items-center justify-center text-white">
+            <ArrowUpRight className="w-4 h-4" />
           </div>
         </div>
 
-        {/* Center: Icon & Title ditaruh di tengah */}
-        <div className="relative z-10 my-auto py-2 sm:py-4 flex flex-col items-center justify-center text-center">
-          <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-black/80 border border-white/20 flex items-center justify-center text-slate-200 shadow-xl group-hover:border-white/40 group-hover:scale-105 transition-all mb-2 sm:mb-3">
-            <Icon className="w-5 h-5 sm:w-7 sm:h-7 text-sky-400 group-hover:text-sky-300 transition-colors" />
+        <div className="relative z-10 my-auto py-3 flex flex-col items-center justify-center text-center w-full">
+          <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/30 backdrop-blur-sm flex items-center justify-center text-white mb-2.5">
+            <Icon className="w-6 h-6 text-white" />
           </div>
-
-          <h4 className="text-sm sm:text-base lg:text-lg font-bold text-white tracking-tight drop-shadow-md group-hover:text-slate-200 transition-colors text-center px-2 leading-snug">
-            {card.title}
-          </h4>
+          <h3 className="text-base font-bold text-white tracking-tight text-center px-2 leading-snug">
+            {pillar.title}
+          </h3>
         </div>
 
-        {/* Bottom Click Affordance */}
-        <div className="relative z-10 pt-1.5 sm:pt-2.5 border-t border-white/10 flex items-center justify-between text-[8.5px] sm:text-[11px] font-sans text-slate-400 group-hover:text-white transition-colors">
-          <span>{isSingleView ? 'Aktif' : 'Spesifikasi'}</span>
+        <div className="relative z-10 pt-2.5 border-t border-white/25 flex items-center justify-between text-[11px] font-sans text-slate-200 w-full">
+          <span>{isSingleView ? t('Aktif', 'Active') : t('Spesifikasi', 'Specifications')}</span>
           <span>↗</span>
         </div>
-      </div>
+      </button>
     );
   };
 
   return (
     <AnimatedSection
       id="infrastructure"
-      className="py-14 sm:py-20 bg-bg-secondary relative overflow-hidden border-t border-white/[0.08]"
+      className="py-16 sm:py-20 lg:py-28 bg-[#0a0a0c]/75 relative overflow-x-clip border-b border-blue-200/[0.08]"
     >
-      {/* Anchor for backward compatibility with #about */}
       <span id="about" className="sr-only" aria-hidden="true" />
 
       <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 relative z-10">
@@ -495,162 +156,195 @@ export default function AboutSection() {
           )}
         />
 
-        {/* ========================================================================= */}
-        {/* KONDISI 1: JIKA TIDAK ADA YANG TERPILIH -> TAMPILKAN 2 KARTU SIMETRIS     */}
-        {/* HASIL MERGER: (1) Hardware & Systems Infrastructure & (2) Asset Management */}
-        {/* ========================================================================= */}
-        {!selectedCard && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 max-w-5xl mx-auto items-stretch">
-            {CARDS.map((card) => renderCard(card, false))}
+        {/* MOBILE VIEW (< lg): Clean Stacked Wallpaper Cards (original layout) */}
+        <div className="lg:hidden">
+          {!mobileSelectedPillar && (
+            <div className="grid grid-cols-1 gap-4">
+              {PILLARS.map((pillar, idx) => (
+                <div
+                  key={pillar.id}
+                  data-anim="fade-up"
+                  style={{ '--anim-delay': `${idx * 120}ms` } as React.CSSProperties}
+                >
+                  {renderMobileCard(pillar, false)}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {mobileSelectedPillar && (
+            <AboutSpecSheet
+              selectedId={mobileSelectedPillar.id}
+              onClose={() => setMobileSelectedId(null)}
+              cardPreview={renderMobileCard(mobileSelectedPillar, true)}
+            />
+          )}
+        </div>
+
+        {/* DESKTOP VIEW (>= lg): Sticky Left Image + Scrolling Right Editorial Content */}
+        <div className="hidden lg:grid lg:grid-cols-12 gap-16 items-start">
+          {/* LEFT: Stationary Sticky Image Showcase */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
+            <div
+              data-anim="clip-img"
+              style={{ '--anim-delay': '120ms' } as React.CSSProperties}
+              className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#0d0d0d] shadow-[0_24px_60px_rgba(2,6,18,0.6)]"
+            >
+              {PILLARS.map((pillar) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={pillar.id}
+                  src={pillar.wallpaper}
+                  alt={pillar.title}
+                  className={`absolute inset-0 w-full h-full object-cover object-center transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${activeId === pillar.id
+                    ? 'opacity-100 scale-100'
+                    : 'opacity-0 scale-105 pointer-events-none'
+                    }`}
+                />
+              ))}
+              <div className="absolute inset-0 bg-[#0d0d0d]/35 pointer-events-none" />
+              <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/15 pointer-events-none" />
+
+              <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3">
+                <div>
+                  <span className="text-xs font-bold tracking-[0.2em] text-[#c5a059] tabular-nums">
+                    {activePillar.index} / 02
+                  </span>
+                  <p className="text-lg font-bold text-white tracking-tight mt-0.5">
+                    {activePillar.title}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-6 mt-5 pt-4 border-t border-blue-200/[0.1]">
+              {PILLARS.map((p) => {
+                const isActive = activeId === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveId(p.id);
+                      blockRefs.current[p.id]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className={`text-xs font-semibold pb-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${isActive
+                      ? 'text-white border-[#c5a059]'
+                      : 'text-slate-400 border-transparent hover:text-slate-200'
+                      }`}
+                  >
+                    {p.index}. {p.id === 'hardware-systems' ? 'Hardware & Systems' : 'Asset Management'}
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeId === 'asset' && (
+              <div className="mt-7 pt-6 border-t border-blue-200/[0.1] animate-blurIn flex items-center gap-6">
+                <div
+                  className="w-28 h-28 rounded-full shrink-0 border border-white/15 shadow-lg"
+                  style={{ background: assetPieGradient }}
+                />
+                <div className="w-full space-y-2">
+                  {ASSET_ALLOCATIONS.map((item, idx) => (
+                    <div key={idx} className="flex items-center justify-between gap-3 text-xs">
+                      <span className="flex items-center gap-2 text-slate-300 min-w-0">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span className="font-bold text-white tabular-nums">{item.percent}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        )}
 
-        {/* ========================================================================= */}
-        {/* KONDISI 2: JIKA ADA YANG DIPILIH -> TAMPILKAN CARD DI KIRI & SHEET DI KANAN */}
-        {/* ========================================================================= */}
-        {selectedCard && (
-          <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-start w-full">
+          {/* RIGHT: Scrolling Editorial Spec Blocks */}
+          <div className="lg:col-span-7 space-y-24">
+            {PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              const sheet = INFRA_SHEETS[pillar.id];
+              const isExpanded = expandedId === pillar.id;
+              const visibleSections = isExpanded ? sheet.sections : sheet.sections.slice(0, 2);
 
-            {/* SISI KIRI: HANYA MENAMPILKAN CARD YANG DIPILIH */}
-            <div className="w-full lg:w-[380px] xl:w-[420px] shrink-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-100px)] lg:overflow-y-auto custom-scrollbar pr-0 lg:pr-2">
-              {/* Tombol Kembali ke Semua Kartu */}
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                className="inline-flex items-center gap-2 text-xs font-sans text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 px-3.5 py-1.5 rounded-lg transition-colors mb-3 cursor-pointer group shadow-sm"
-              >
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                <span>{t('Kembali ke Semua Kartu', 'Back to All Cards')}</span>
-              </button>
-
-              {/* Render HANYA kartu yang dipilih dengan wallpaper dan ikon */}
-              {renderCard(selectedCard, true)}
-
-              {/* JIKA KARTU ASSET: ALLOCATED CHART BULAT DI KIRI DI BAWAH CARD */}
-              {selectedCard.id === 'asset' && (
-                <div className="mt-4 rounded-2xl border border-white/15 bg-[#070c18] p-4 sm:p-5 shadow-2xl relative overflow-hidden backdrop-blur-md">
-                  {/* Header Chart */}
-                  <div className="flex items-center gap-2 pb-2.5 mb-2.5 border-b border-white/10">
-                    <PieChart className="w-4 h-4 text-sky-400" />
-                    <span className="text-sm font-bold text-white tracking-tight">
-                      Portfolio Allocation Chart
+              return (
+                <div
+                  key={pillar.id}
+                  data-pillar-id={pillar.id}
+                  ref={(el) => {
+                    blockRefs.current[pillar.id] = el;
+                  }}
+                  data-anim="slide-right"
+                  style={{ '--anim-delay': '180ms' } as React.CSSProperties}
+                  className="scroll-mt-28 pb-12 border-b border-blue-200/[0.1] last:border-b-0 last:pb-0"
+                >
+                  <div className="flex items-center gap-3 text-[#c5a059] mb-3">
+                    <Icon className="w-5 h-5" />
+                    <span className="text-xs font-bold tracking-[0.2em] uppercase tabular-nums">
+                      {pillar.index}
                     </span>
                   </div>
 
-                  {/* Circular Allocation Pie Chart */}
-                  <div className="flex justify-center items-center py-2">
-                    <div
-                      className="w-32 h-32 sm:w-36 sm:h-36 rounded-full shadow-2xl border border-white/20 transition-transform duration-500 hover:scale-105"
-                      style={{ background: assetPieGradient }}
-                    />
-                  </div>
+                  <h3 className="text-2xl font-bold text-white tracking-tight mb-6">
+                    {sheet.sheetTitle}
+                  </h3>
+                  {sheet.sheetSubtitle && (
+                    <p className="text-sm text-slate-300 leading-relaxed mb-8 max-w-2xl -mt-4">
+                      {sheet.sheetSubtitle}
+                    </p>
+                  )}
 
-                  {/* Semantic Table: Asset Breakdown */}
-                  <div className="mt-2.5 pt-2.5 border-t border-white/10 overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-white/10 text-[10px] font-sans text-slate-400 uppercase tracking-wider">
-                          <th scope="col" className="pb-1.5 font-semibold text-slate-400">{t('Kelas Aset', 'Asset Class')}</th>
-                          <th scope="col" className="pb-1.5 font-semibold text-slate-400 text-right">{t('Alokasi', 'Allocation')}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/[0.04]">
-                        {ASSET_ALLOCATIONS.map((item, idx) => (
-                          <tr key={idx} className="hover:bg-white/[0.03] transition-colors">
-                            <td className="py-1.5 pr-2">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span
-                                  className="w-2 h-2 rounded-full shrink-0 shadow-sm"
-                                  style={{ backgroundColor: item.color }}
-                                />
-                                <span className="text-slate-300 text-[11px] sm:text-xs truncate font-medium">
-                                  {item.label}
-                                </span>
-                              </div>
-                            </td>
-                            <td className="py-1.5 pl-2 text-right">
-                              <span className="font-sans font-bold text-white text-[11px] sm:text-xs">
-                                {item.percent}%
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* SISI KANAN: SHEET SPESIFIKASI SCROLLABLE */}
-            <div className="flex-1 min-w-0 w-full bg-[#070c18]/90 border border-white/15 rounded-2xl p-5 sm:p-7 backdrop-blur-md shadow-2xl">
-              {/* Header Sheet */}
-              <div className="pb-4 border-b border-white/10 flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
-                    {selectedCard.sheetTitle}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                    {selectedCard.sheetSubtitle}
-                  </p>
-                </div>
-
-                {/* Close Button */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(null)}
-                  className="w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-                  aria-label="Tutup Lembar Spesifikasi"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* SHEET BODY: SCROLLABLE CONTAINER DENGAN SELURUH DATA LENGKAP */}
-              <div className="max-h-none lg:max-h-[calc(100vh-200px)] overflow-visible lg:overflow-y-auto overscroll-none lg:overscroll-contain pr-0 lg:pr-4 mt-4 space-y-7 custom-scrollbar touch-pan-y">
-                {selectedCard.sections.map((section, sIdx) => (
-                  <div key={sIdx}>
-                    {/* Section Title */}
-                    <h3 className="text-base sm:text-lg font-bold text-white mb-2.5">
-                      {section.title}
-                    </h3>
-
-                    {/* Semantic HTML Table */}
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="border-b border-white/15 text-[11px] font-sans text-slate-400 uppercase tracking-wider">
-                            <th scope="col" className="py-2.5 pr-4 font-semibold text-slate-400">
-                              {t('Parameter / Komponen', 'Parameter / Component')}
-                            </th>
-                            <th scope="col" className="py-2.5 pl-4 font-semibold text-slate-400 text-right sm:text-left">
-                              {t('Nilai Spesifikasi', 'Specification Value')}
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/[0.08]">
+                  <div className="space-y-8">
+                    {visibleSections.map((section, sIdx) => (
+                      <div key={sIdx}>
+                        <h4 className="text-sm font-bold uppercase tracking-wider text-[#c5a059] mb-3">
+                          {section.title}
+                        </h4>
+                        <dl className="divide-y divide-blue-200/[0.08] border-t border-b border-blue-200/[0.08]">
                           {section.rows.map((row, rIdx) => (
-                            <tr
+                            <div
                               key={rIdx}
-                              className="hover:bg-white/[0.02] transition-colors"
+                              className="py-3 grid grid-cols-12 gap-4 hover:bg-blue-400/[0.04] transition-colors px-1"
                             >
-                              <td className="py-3 pr-4 text-xs sm:text-sm font-semibold text-slate-200">
+                              <dt className="col-span-5 text-sm font-medium text-slate-400">
                                 {row.label}
-                              </td>
-                              <td className="py-3 pl-4 text-xs sm:text-sm font-sans text-slate-300 font-medium text-right sm:text-left">
+                              </dt>
+                              <dd className="col-span-7 text-sm font-semibold text-white">
                                 {row.value}
-                              </td>
-                            </tr>
+                              </dd>
+                            </div>
                           ))}
-                        </tbody>
-                      </table>
-                    </div>
+                        </dl>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
+
+                  {sheet.sections.length > 2 && (
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(isExpanded ? null : pillar.id)}
+                      className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#c5a059] hover:text-white border-b border-[#c5a059]/60 hover:border-white pb-1 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <span>
+                        {isExpanded
+                          ? t('Ringkas Spesifikasi', 'Show Less')
+                          : t(
+                            `Lihat Semua Spesifikasi (${sheet.sections.length} Bagian)`,
+                            `View Full Specifications (${sheet.sections.length} Sections)`
+                          )}
+                      </span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        )}
+        </div>
       </div>
     </AnimatedSection>
   );

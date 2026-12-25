@@ -1,23 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Birthstone+Bounce:wght@400;500&family=Allura&family=Alex+Brush&family=Cinzel:wght@500;600;700&display=swap');
 @import "tailwindcss";
 
 /* ============================================================
-   Design Tokens (Tailwind CSS v4 @theme)
+   Design Tokens (Tailwind CSS v4 @theme) — Midnight Deep Blue
+   Luxurious dark editorial canvas, open hairline layout
    ============================================================ */
 @theme inline {
-  --color-bg-primary: #080a10;
-  --color-bg-secondary: #0d111a;
-  --color-bg-tertiary: #131826;
-  --color-surface: rgba(255, 255, 255, 0.035);
-  --color-surface-hover: rgba(255, 255, 255, 0.07);
-  --color-border-subtle: rgba(255, 255, 255, 0.08);
-  --color-border-hover: rgba(255, 255, 255, 0.16);
-  --color-text-primary: #f8fafc;
-  --color-text-secondary: #94a3b8;
-  --color-text-tertiary: #64748b;
-  --color-accent: #3b82f6;
-  --color-accent-hover: #60a5fa;
-  --color-accent-muted: rgba(59, 130, 246, 0.12);
+  --color-bg-primary: #0d0d0d;
+  --color-bg-secondary: #171717;
+  --color-bg-tertiary: #254b8c;
+  --color-surface: #0a0a0a;
+  --color-surface-elevated: #171717;
+  --color-surface-hover: #254b8c;
+  --color-border-subtle: rgba(255, 255, 255, 0.12);
+  --color-border-hover: rgba(197, 160, 89, 0.55);
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #e2e8f0;
+  --color-text-tertiary: #a3a3a3;
+  --color-accent: #254b8c;
+  --color-accent-hover: #254fa3;
+  --color-accent-muted: #171717;
+  --color-gold: #c5a059;
+  --color-gold-light: #d8b774;
 
   --font-sans: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -27,14 +30,16 @@
 :root {
   --font-inter: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', sans-serif;
   --font-jetbrains: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', sans-serif;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-curtain: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ============================================================
-   Base Styles
+   Base Styles & Fluid Scrolling
    ============================================================ */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 5.5rem;
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
@@ -46,11 +51,10 @@ body {
   color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeSpeed;
-  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
-/* Ensure headings, paragraphs and interactive elements never fall back to serif or mono */
 h1, h2, h3, h4, h5, h6, p, span, a, button, input, select, textarea, div, li, ul, ol, label {
   font-family: inherit;
 }
@@ -64,194 +68,254 @@ h1, h2, h3, h4, h5, h6, p, span, a, button, input, select, textarea, div, li, ul
 }
 
 .font-signature {
-  font-family: 'Alex Brush', 'Allura', cursive !important;
+  font-family: var(--font-alex-brush), 'Alex Brush', cursive !important;
 }
 
 /* ============================================================
-   Selection
+   Editorial Motion Keyframes (Hero Mount & Micro-transitions)
+   ============================================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes blurIn {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes clipUp {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0% 0% 0%);
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0% 0% 0% 0%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes splashProgress {
+  0% { transform: translate3d(-100%, 0, 0); }
+  50% { transform: translate3d(60%, 0, 0); }
+  100% { transform: translate3d(200%, 0, 0); }
+}
+
+.animate-fadeIn { animation: fadeIn 0.5s var(--ease-editorial) both; }
+.animate-fadeUp { animation: fadeUp 0.8s var(--ease-editorial) both; }
+.animate-blurIn { animation: blurIn 0.85s var(--ease-editorial) both; }
+.animate-clipUp { animation: clipUp 0.95s var(--ease-curtain) both; }
+
+/* ============================================================
+   Scroll-Triggered Inner Element Reveals (ZERO Blank Gaps!)
+   Outer <section> is ALWAYS visible & unclipped.
+   ============================================================ */
+.reveal-section {
+  opacity: 1;
+  transform: none;
+  clip-path: none;
+}
+
+.reveal-section [data-anim] {
+  transition-timing-function: var(--ease-editorial);
+  transition-delay: var(--anim-delay, 0ms);
+}
+
+.reveal-section[data-inview="false"] [data-anim="fade-in"] {
+  opacity: 0;
+}
+
+.reveal-section[data-inview="false"] [data-anim="fade-up"] {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0);
+}
+
+.reveal-section[data-inview="false"] [data-anim="slide-left"] {
+  opacity: 0;
+  transform: translate3d(-44px, 0, 0);
+}
+
+.reveal-section[data-inview="false"] [data-anim="slide-right"] {
+  opacity: 0;
+  transform: translate3d(44px, 0, 0);
+}
+
+.reveal-section[data-inview="false"] [data-anim="blur"] {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translate3d(0, 14px, 0);
+}
+
+.reveal-section[data-inview="false"] [data-anim="clip-up"] {
+  opacity: 0;
+  clip-path: inset(100% 0% 0% 0%);
+  transform: translate3d(0, 18px, 0);
+}
+
+.reveal-section[data-inview="false"] [data-anim="clip-img"] {
+  opacity: 0.15;
+  clip-path: inset(18% 0% 0% 0%);
+  transform: scale(1.04);
+}
+
+.reveal-section[data-inview="false"] [data-anim="line-draw"] {
+  transform: scaleX(0);
+}
+
+.reveal-section [data-anim="fade-in"] {
+  transition-property: opacity;
+  transition-duration: 0.65s;
+}
+
+.reveal-section [data-anim="fade-up"],
+.reveal-section [data-anim="slide-left"],
+.reveal-section [data-anim="slide-right"] {
+  transition-property: opacity, transform;
+  transition-duration: 0.8s;
+  transition-timing-function: var(--ease-curtain);
+}
+
+.reveal-section [data-anim="blur"] {
+  transition-property: opacity, filter, transform;
+  transition-duration: 0.85s;
+}
+
+.reveal-section [data-anim="clip-up"] {
+  transition-property: opacity, clip-path, transform;
+  transition-duration: 0.9s;
+  transition-timing-function: var(--ease-curtain);
+}
+
+.reveal-section [data-anim="clip-img"] {
+  transition-property: opacity, clip-path, transform;
+  transition-duration: 1s;
+  transition-timing-function: var(--ease-curtain);
+}
+
+.reveal-section [data-anim="line-draw"] {
+  transform-origin: left center;
+  transition-property: transform;
+  transition-duration: 0.95s;
+  transition-timing-function: var(--ease-curtain);
+}
+
+.reveal-section[data-inview="true"] [data-anim] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+.reveal-section[data-inview="true"] [data-anim="line-draw"] {
+  transform: scaleX(1);
+}
+
+/* ============================================================
+   Selection (Deep Blue Luxury)
    ============================================================ */
 ::selection {
-  background-color: rgba(59, 130, 246, 0.3);
-  color: #f8fafc;
+  background-color: rgba(197, 160, 89, 0.38);
+  color: #0d0d0d;
 }
 
 ::-moz-selection {
-  background-color: rgba(59, 130, 246, 0.3);
-  color: #f8fafc;
+  background-color: rgba(197, 160, 89, 0.38);
+  color: #0d0d0d;
 }
 
 /* ============================================================
-   Custom Scrollbar
+   Custom Scrollbar (Midnight Blue)
    ============================================================ */
 ::-webkit-scrollbar {
   width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080a10;
+  background: #050506;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 3px;
+  background: rgba(96, 165, 250, 0.25);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(96, 165, 250, 0.48);
 }
 
-/* Firefox scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) #080a10;
+  scrollbar-color: rgba(96, 165, 250, 0.25) #050506;
 }
 
-/* Custom sleek scrollbar for internal scrollable lists */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 9999px;
-}
+.custom-scrollbar::-webkit-scrollbar { width: 5px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(96, 165, 250, 0.25);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.35);
-}
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-}
-
-/* ============================================================
-   Glass & Card Effect Utilities
-   ============================================================ */
-.glass-panel {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.015) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-}
-
-.glass-panel-strong {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  background: rgba(96, 165, 250, 0.45);
 }
 
 /* ============================================================
    Focus States
    ============================================================ */
-:focus-visible {
-  outline: 2px solid var(--color-accent);
+*:focus-visible {
+  outline: 2px solid #c5a059;
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 /* ============================================================
    Reduced Motion
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 
-  html {
-    scroll-behavior: auto;
+  .reveal-section [data-anim] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
   }
 }
 
 /* ============================================================
-   Anchor Smooth Scroll (for keyboard users)
+   Utilities
    ============================================================ */
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
+.text-balance { text-wrap: balance; }
+.text-pretty { text-wrap: pretty; }
+.cv-auto { scroll-margin-top: 5.5rem; }
 
-/* ============================================================
-   Mobile glass reduction
-   ============================================================ */
-@media (max-width: 768px) {
-  .glass-panel {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .glass-panel-strong {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-}
-
-/* ============================================================
-   Typography Utilities
-   ============================================================ */
-.text-balance {
-  text-wrap: balance;
-}
-
-.text-pretty {
-  text-wrap: pretty;
-}
-
-/* ============================================================
-   Gradient text utility
-   ============================================================ */
-.gradient-text {
-  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-accent-text {
-  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #93c5fd 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ============================================================
-   Subtle grid pattern for project cards
-   ============================================================ */
-.project-pattern {
+.bg-hairline-grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* ============================================================
-   Continuous Edge-to-Edge Marquee
-   ============================================================ */
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee 32s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
 }

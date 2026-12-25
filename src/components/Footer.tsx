@@ -1,33 +1,12 @@
 'use client';
 
-import Image from 'next/image';
 import { profile } from '@/data/profile';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-white/[0.08] bg-[#070a12] relative z-20 font-sans overflow-hidden" role="contentinfo">
-      {/* Background Wallpaper: wallpaper-batak.avif */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
-        <Image
-          src="/images/wallpapers/wallpaper-batak.avif"
-          alt="Batak Cultural Wallpaper"
-          fill
-          sizes="100vw"
-          className="object-cover object-center opacity-45 sm:opacity-55"
-          unoptimized
-        />
-        {/* Layer 1: Dark tint for text legibility */}
-        <div className="absolute inset-0 bg-[#070a12]/75" />
-
-        {/* Layer 2: Subtle radial vignette to focus attention towards the center */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#070a12_100%)] opacity-85" />
-
-        {/* Layer 3: Top edge seamless transition with Contact section */}
-        <div className="absolute top-0 left-0 right-0 h-12 bg-gradient-to-b from-[#070a12] via-[#070a12]/70 to-transparent" />
-      </div>
-
+    <footer className="border-t border-white/[0.1] bg-[#0a0a0a] relative z-20 font-sans" role="contentinfo">
       {/* Compact Content: ODC Server di kiri, Porsea & Copyright tepat di tengah */}
       <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-3.5 sm:py-4 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-3 items-center gap-2.5 sm:gap-4">

@@ -10,7 +10,7 @@ export const profile: Profile = {
   linkedIn: 'https://www.linkedin.com/in/haioscartambunan',
   github: null, // TODO: Add GitHub URL when available
   instagram: 'https://instagram.com/oss_tam',
-  cvUrl: '/pdf/CV_OSCAR%20VICTORIOUS%20PUTRA%20TAMBUNAN_51424063.pdf',
+  cvUrl: '/pdf/CV_OSCAR_VICTORIOUS_PUTRA_TAMBUNAN_ATS.pdf',
   socialLinks: [
     {
       platform: 'LinkedIn',
@@ -47,7 +47,6 @@ export const navigationItems: NavigationItem[] = [
   { label: 'Works', href: '#projects' },
   { label: 'Certifications', href: '#certifications' },
   { label: 'Gallery', href: '#gallery' },
-  { label: 'News', href: '#news' },
   { label: 'Contact', href: '#contact' },
 ];
 

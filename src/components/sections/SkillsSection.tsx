@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AnimatedSection from '@/components/ui/AnimatedSection';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { useLanguage } from '@/context/LanguageContext';
+
+gsap.registerPlugin(ScrollTrigger);
 
 // Base CDN for Dashboard Icons (via MCP: dashboard-icons)
 const CDN = 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons';
@@ -16,6 +19,7 @@ interface SkillItem {
   role: string;
   desc: string;
   icon: string;
+  invertOnDark?: boolean;
 }
 
 interface CapabilityGroup {
@@ -74,6 +78,7 @@ const CAPABILITIES_LEFT: CapabilityGroup[] = [
         role: 'Animation Engine',
         desc: 'Menciptakan animasi interaktif deklaratif, transisi halaman, dan micro-interaction yang mulus.',
         icon: `${CDN}/svg/framer.svg`,
+        invertOnDark: true,
       },
     ],
   },
@@ -170,12 +175,13 @@ const CAPABILITIES_RIGHT: CapabilityGroup[] = [
         role: 'Kontainerisasi Aplikasi',
         desc: 'Mengemas aplikasi dan dependensinya ke dalam kontainer ringan yang konsisten di mana saja.',
         icon: `${CDN}/svg/docker.svg`,
+        invertOnDark: true,
       },
       {
         name: 'KVM / QEMU',
         role: 'Hardware Virtualization',
         desc: 'Teknologi virtualisasi tingkat kernel untuk menjalankan virtual machine mandiri di server.',
-        icon: `${CDN}/svg/qemu-dark.svg`,
+        icon: `${CDN}/svg/qemu.svg`,
       },
       {
         name: 'Cloudflare Tunnels',
@@ -222,7 +228,7 @@ const CAPABILITIES_RIGHT: CapabilityGroup[] = [
         name: 'Go (Golang)',
         role: 'High-Concurrency Backend',
         desc: 'Bahasa kompilasi efisien dan cepat untuk microservices dan pemrosesan paralel tinggi.',
-        icon: `${CDN}/svg/golang-dark.svg`,
+        icon: `${CDN}/svg/golang.svg`,
       },
       {
         name: 'Bash / Shell',
@@ -250,23 +256,22 @@ function SkillIconButton({
       aria-label={`${skill.name} - Klik untuk penjelasan fungsi`}
       aria-expanded={isSelected}
       title={`${skill.name} (Klik untuk info)`}
-      className={`h-11 sm:h-12 min-w-[56px] sm:min-w-[66px] px-3.5 rounded-md border flex items-center justify-center transition-all duration-200 group cursor-pointer shadow-sm active:scale-95 ${
-        isSelected
-          ? 'border-accent bg-accent/20 ring-2 ring-accent/40 scale-105 shadow-[0_0_15px_rgba(59,130,246,0.35)]'
-          : 'border-white/15 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/35 hover:scale-105'
-      }`}
+      className={`skill-icon-item h-12 sm:h-13 min-w-[54px] sm:min-w-[62px] px-3 rounded-xl border flex items-center justify-center transition-[transform,background-color,border-color] duration-200 group cursor-pointer active:scale-95 ${isSelected
+        ? 'border-[#c5a059] bg-[#171717] -translate-y-0.5 shadow-[0_6px_18px_rgba(212,175,55,0.16)]'
+        : 'border-transparent bg-transparent hover:bg-blue-500/[0.08] hover:border-blue-300/25 hover:-translate-y-0.5'
+        }`}
     >
       <div
-        className={`w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center transition-transform duration-200 relative ${
-          isSelected ? 'scale-110' : 'group-hover:scale-110'
-        }`}
+        className={`w-6 h-6 sm:w-6.5 sm:h-6.5 flex items-center justify-center transition-transform duration-200 relative ${isSelected ? 'scale-110' : 'group-hover:scale-110'
+          }`}
       >
         <Image
           src={skill.icon}
           alt={skill.name}
-          width={24}
-          height={24}
-          className="w-full h-full object-contain"
+          width={26}
+          height={26}
+          className={`w-full h-full object-contain ${skill.invertOnDark ? 'brightness-0 invert opacity-90' : ''
+            }`}
           unoptimized
         />
       </div>
@@ -276,25 +281,20 @@ function SkillIconButton({
 
 function CapabilityRow({
   group,
-  delay,
   selectedSkill,
   onSelectSkill,
 }: {
   group: CapabilityGroup;
-  delay: number;
+  delay?: number;
   selectedSkill: SkillItem | null;
   onSelectSkill: (skill: SkillItem | null) => void;
 }) {
   const isRowActive = group.skills.some((s) => s.name === selectedSkill?.name);
 
   return (
-    <motion.div
+    <div
       key={group.category}
-      initial={{ opacity: 0, y: 15 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.35, delay }}
-      className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 pb-6 sm:pb-8 border-b border-white/[0.06] last:border-b-0"
+      className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 pb-8 border-b border-blue-200/[0.1] last:border-b-0 last:pb-0"
     >
       {/* Category Title */}
       <div className="w-full sm:w-32 lg:w-36 shrink-0 pt-2">
@@ -305,7 +305,7 @@ function CapabilityRow({
 
       {/* Right Column: Icon Grid + Animated Dropdown Card */}
       <div className="flex-1 min-w-0">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 p-1">
           {group.skills.map((skill) => {
             const isSelected = selectedSkill?.name === skill.name;
             return (
@@ -319,72 +319,98 @@ function CapabilityRow({
           })}
         </div>
 
-        {/* Animated Dropdown Description Card */}
-        <AnimatePresence mode="wait">
-          {isRowActive && selectedSkill && (
-            <motion.div
-              key={selectedSkill.name}
-              initial={{ opacity: 0, height: 0, y: -6 }}
-              animate={{ opacity: 1, height: 'auto', y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="overflow-hidden mt-3"
-            >
-              <div className="rounded-xl border border-white/20 bg-black p-3.5 sm:p-4 shadow-2xl relative">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/20 p-1.5 flex items-center justify-center shrink-0 shadow-sm">
-                      <Image
-                        src={selectedSkill.icon}
-                        alt={selectedSkill.name}
-                        width={22}
-                        height={22}
-                        className="w-full h-full object-contain"
-                        unoptimized
-                      />
-                    </div>
-                    <div>
-                      <h4 className="text-xs sm:text-sm font-bold text-white tracking-tight leading-snug">
-                        {selectedSkill.name}
-                      </h4>
-                      <span className="text-[10px] font-sans font-medium text-slate-200">
-                        {selectedSkill.role}
-                      </span>
-                    </div>
+        {/* Dropdown Description Card */}
+        {isRowActive && selectedSkill && (
+          <div
+            key={selectedSkill.name}
+            className="overflow-hidden mt-3 animate-blurIn"
+          >
+            <div className="rounded-xl bg-[#171717] border-l-2 border-[#c5a059] p-4 relative shadow-[0_10px_28px_rgba(2,6,18,0.45)]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-lg bg-[#0d0d0d] border border-white/[0.1] p-1.5 flex items-center justify-center shrink-0">
+                    <Image
+                      src={selectedSkill.icon}
+                      alt={selectedSkill.name}
+                      width={22}
+                      height={22}
+                      className={`w-full h-full object-contain ${selectedSkill.invertOnDark ? 'brightness-0 invert opacity-95' : ''
+                        }`}
+                      unoptimized
+                    />
                   </div>
-
-                  {/* Tombol X (Close) */}
-                  <button
-                    type="button"
-                    onClick={() => onSelectSkill(null)}
-                    aria-label="Tutup penjelasan"
-                    className="w-6 h-6 rounded-md bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                  >
-                    <X className="w-3.5 h-3.5 text-white" />
-                  </button>
+                  <div>
+                    <h4 className="text-xs sm:text-sm font-bold text-white tracking-tight leading-snug">
+                      {selectedSkill.name}
+                    </h4>
+                    <span className="text-[10px] font-mono font-medium text-[#d8b774]">
+                      {selectedSkill.role}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Penjelasan Singkat Fungsi - Tulisan Putih Bersih */}
-                <p className="text-xs sm:text-sm text-white leading-relaxed mt-2.5 pt-2.5 border-t border-white/15">
-                  {selectedSkill.desc}
-                </p>
+                {/* Tombol X (Close) */}
+                <button
+                  type="button"
+                  onClick={() => onSelectSkill(null)}
+                  aria-label="Tutup penjelasan"
+                  className="w-6 h-6 rounded-md bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5 text-white" />
+                </button>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+
+              {/* Penjelasan Singkat Fungsi */}
+              <p className="text-xs sm:text-sm text-slate-100 leading-relaxed mt-2.5 pt-2.5 border-t border-white/15">
+                {selectedSkill.desc}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 export default function SkillsSection() {
   const { t } = useLanguage();
   const [selectedSkill, setSelectedSkill] = useState<SkillItem | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.skill-icon-item',
+        { opacity: 0, y: 18, scale: 0.82 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.55,
+          stagger: 0.035,
+          ease: 'back.out(1.4)',
+          scrollTrigger: {
+            trigger: grid,
+            start: 'top 84%',
+            once: true,
+          },
+        }
+      );
+    }, grid);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <AnimatedSection
       id="skills"
-      className="py-16 sm:py-24 bg-bg-primary relative overflow-hidden font-sans border-t border-white/[0.08]"
+      className="cv-auto py-20 sm:py-28 bg-transparent relative overflow-x-clip font-sans border-b border-blue-200/[0.08]"
     >
       <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 relative z-10">
         <SectionHeading
@@ -395,10 +421,17 @@ export default function SkillsSection() {
           )}
         />
 
-        {/* 2-Column: Left (Frontend, Database, Tools) & Right (Network, Backend) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-start">
-          {/* Left column */}
-          <div className="space-y-8 sm:space-y-10">
+        {/* Open Canvas 2-Column (Zero Wrapper Cards!) Slide in from left & right */}
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 xl:gap-20 items-start"
+        >
+          {/* Left column slides in from LEFT */}
+          <div
+            data-anim="slide-left"
+            style={{ '--anim-delay': '160ms' } as React.CSSProperties}
+            className="space-y-8 sm:space-y-10"
+          >
             {CAPABILITIES_LEFT.map((group, idx) => (
               <CapabilityRow
                 key={group.category}
@@ -410,8 +443,12 @@ export default function SkillsSection() {
             ))}
           </div>
 
-          {/* Right column */}
-          <div className="space-y-8 sm:space-y-10">
+          {/* Right column slides in from RIGHT */}
+          <div
+            data-anim="slide-right"
+            style={{ '--anim-delay': '260ms' } as React.CSSProperties}
+            className="space-y-8 sm:space-y-10"
+          >
             {CAPABILITIES_RIGHT.map((group, idx) => (
               <CapabilityRow
                 key={group.category}

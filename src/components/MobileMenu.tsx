@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X, Download } from 'lucide-react';
 import { navigationItems, profile } from '@/data/profile';
 import { useLanguage } from '@/context/LanguageContext';
@@ -15,7 +14,6 @@ const navTranslations: Record<string, { id: string; en: string }> = {
   '#projects': { id: 'Karya', en: 'Works' },
   '#certifications': { id: 'Sertifikasi', en: 'Certifications' },
   '#gallery': { id: 'Galeri', en: 'Gallery' },
-  '#news': { id: 'Isu', en: 'News' },
   '#contact': { id: 'Kontak', en: 'Contact' },
 };
 
@@ -77,100 +75,95 @@ export default function MobileMenu({ isOpen, onClose, activeSection }: MobileMen
   }, [isOpen, handleKeyDown]);
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          {/* Backdrop (Lightweight, GPU-friendly without heavy backdrop-filter recalculation) */}
-          <motion.div
-            className="fixed inset-0 bg-black/70 z-[60]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+    <div
+      className={`fixed inset-0 z-[60] transition-opacity duration-200 ${
+        isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+      }`}
+      aria-hidden={!isOpen}
+    >
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 bg-black/70"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      {/* Menu Panel */}
+      <div
+        ref={menuRef}
+        className={`fixed inset-y-0 right-0 w-full max-w-[300px] sm:max-w-sm bg-[#0d0d0d]/96 backdrop-blur-xl border-l border-white/[0.12] shadow-2xl z-[70] flex flex-col will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-white/[0.09]">
+          <span className="text-sm font-bold text-white tracking-tight">Oscar Tambunan</span>
+          <button
+            ref={closeButtonRef}
             onClick={onClose}
-            aria-hidden="true"
-          />
-
-          {/* Menu Panel (Hardware-accelerated slide-in with solid background for buttery 60/120fps) */}
-          <motion.div
-            ref={menuRef}
-            className="fixed inset-y-0 right-0 w-full max-w-[300px] sm:max-w-sm bg-[#090d16] border-l border-white/10 shadow-2xl z-[70] flex flex-col will-change-transform"
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation menu"
+            className="w-8 h-8 rounded-full bg-[#131317] hover:bg-[#1f1f26] border border-white/[0.14] text-white flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Close navigation menu"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between p-4 sm:p-5 border-b border-white/[0.08]">
-              <span className="text-sm font-semibold text-white tracking-tight">Oscar Tambunan</span>
-              <button
-                ref={closeButtonRef}
-                onClick={onClose}
-                className="w-8 h-8 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close navigation menu"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-            {/* Links */}
-            <nav className="flex-1 px-3 sm:px-4 py-5 overflow-y-auto">
-              <ul className="space-y-1">
-                {navigationItems.map((item) => {
-                  const sectionId = item.href.replace('#', '');
-                  const isActive = activeSection === sectionId;
+        {/* Links */}
+        <nav className="flex-1 px-3 sm:px-4 py-5 overflow-y-auto">
+          <ul className="space-y-1">
+            {navigationItems.map((item) => {
+              const sectionId = item.href.replace('#', '');
+              const isActive = activeSection === sectionId;
 
-                  return (
-                    <li key={item.href}>
-                      <a
-                        href={item.href}
-                        onClick={onClose}
-                        className={`
-                          block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150
-                          flex items-center
-                          ${isActive
-                            ? 'text-white bg-white/[0.10] shadow-sm'
-                            : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                          }
-                        `}
-                      >
-                        {navTranslations[item.href]
-                          ? t(navTranslations[item.href].id, navTranslations[item.href].en)
-                          : item.label}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
+              return (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    onClick={onClose}
+                    className={`
+                      block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150
+                      flex items-center
+                      ${isActive
+                        ? 'text-[#0d0d0d] bg-[#c5a059] font-bold shadow-sm'
+                        : 'text-slate-200 hover:text-[#d8b774] hover:bg-white/[0.06]'
+                      }
+                    `}
+                  >
+                    {navTranslations[item.href]
+                      ? t(navTranslations[item.href].id, navTranslations[item.href].en)
+                      : item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
 
-              {/* ID / EN Button Tepat Di Bawah Kontak — Ukuran font & padding selaras dengan menu */}
-              <div className="mt-4 pt-3.5 border-t border-white/[0.08] px-3.5 flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-300">
-                  {t('Language', 'Bahasa')}
-                </span>
-                <LanguageToggle className="shrink-0" />
-              </div>
-            </nav>
+          {/* ID / EN Button */}
+          <div className="mt-4 pt-3.5 border-t border-white/[0.09] px-3.5 flex items-center justify-between">
+            <span className="text-sm font-medium text-zinc-200">
+              {t('Language', 'Bahasa')}
+            </span>
+            <LanguageToggle className="shrink-0" />
+          </div>
+        </nav>
 
-            {/* Footer — Unduh CV di Paling Bawah Drawer Burger */}
-            <div className="p-4 sm:p-5 border-t border-white/[0.08]">
-              <a
-                href={profile.cvUrl}
-                download="CV_OSCAR_VICTORIOUS_PUTRA_TAMBUNAN_51424063.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white rounded-full font-medium text-xs transition-colors"
-              >
-                <Download className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span>{t('Unduh CV', 'Download CV')}</span>
-              </a>
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+        {/* Footer: Unduh CV */}
+        <div className="p-4 sm:p-5 border-t border-white/[0.09]">
+          <a
+            href={profile.cvUrl}
+            download="CV_OSCAR_VICTORIOUS_PUTRA_TAMBUNAN_ATS.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-[#c5a059] hover:bg-[#d8b774] text-[#0d0d0d] rounded-full font-bold text-xs transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span>{t('Unduh CV', 'Download CV')}</span>
+          </a>
+        </div>
+      </div>
+    </div>
   );
 }

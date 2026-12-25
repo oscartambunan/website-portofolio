@@ -9,6 +9,7 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '768M',
+      node_args: '--max-old-space-size=512',
       kill_timeout: 10000,
       listen_timeout: 10000,
       env: {

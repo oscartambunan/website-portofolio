@@ -44,17 +44,80 @@ export interface ProjectCaseStudy {
   result: string | null;
 }
 
-export interface Project {
+export interface ProjectCodeSnippet {
+  title: string;
+  language: string;
+  code: string;
+}
+
+export interface ProjectDownloadLink {
+  label: string;
+  description: string;
+  url: string;
+}
+
+export interface ProjectArticleSection {
+  id: string;
+  tag: string;
+  title: string;
+  summary: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  highlights: string[];
+  codeSnippet?: ProjectCodeSnippet;
+  downloads?: ProjectDownloadLink[];
+}
+
+export interface ProjectResource {
+  name: string;
+  category: string;
+  description: string;
+  url: string;
+}
+
+export interface ProjectGalleryImage {
+  url: string;
+  alt: string;
+  tag: string;
+  sectionId?: string;
+}
+
+export interface ProjectSummary {
   slug: string;
   name: string;
+  nameEn?: string;
   purpose: string;
+  purposeEn?: string;
+  imageUrl?: string;
+  technologies: string[];
+  totalTechCount: number;
+}
+
+export interface Project {
+  slug: string;
+  category?: 'devops' | 'fullstack';
+  iconUrl?: string;
+  name: string;
+  nameEn?: string;
+  purpose: string;
+  purposeEn?: string;
   imageUrl?: string;
   technologies: string[];
   contributions: string[];
+  contributionsEn?: string[];
   technicalChallenge: string | null;
+  technicalChallengeEn?: string | null;
   status: string | null;
+  statusEn?: string | null;
+  isPrivate?: boolean;
+  publishedAt?: string;
+  readingTime?: string;
   links: ProjectLink[];
   caseStudy: ProjectCaseStudy;
+  caseStudyEn?: ProjectCaseStudy;
+  articleSections?: ProjectArticleSection[];
+  galleryImages?: ProjectGalleryImage[];
+  resources?: ProjectResource[];
 }
 
 export interface Experience {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
 
 export type Language = 'id' | 'en';
 
@@ -13,44 +13,64 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+const LANG_EVENT = 'portfolio-lang-change';
+
+const subscribeLang = (callback: () => void) => {
+  window.addEventListener('storage', callback);
+  window.addEventListener(LANG_EVENT, callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener(LANG_EVENT, callback);
+  };
+};
+
+const getLangSnapshot = (): Language => {
+  try {
+    const saved = localStorage.getItem('portfolio_lang');
+    if (saved === 'id' || saved === 'en') return saved;
+  } catch {
+    // Fallback if localStorage is inaccessible
+  }
+  return 'id';
+};
+
+const getLangServerSnapshot = (): Language => 'id';
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('portfolio_lang') as Language | null;
-        if (saved === 'id' || saved === 'en') return saved;
-      } catch {
-        // Fallback if localStorage is inaccessible
-      }
-    }
-    return 'id';
-  });
+  const language = useSyncExternalStore(subscribeLang, getLangSnapshot, getLangServerSnapshot);
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
+  const setLanguage = useCallback((lang: Language) => {
     try {
       localStorage.setItem('portfolio_lang', lang);
     } catch {
       // Ignore
     }
     document.documentElement.lang = lang;
-  };
+    window.dispatchEvent(new Event(LANG_EVENT));
+  }, []);
 
-  const toggleLanguage = () => {
-    const next = language === 'id' ? 'en' : 'id';
-    setLanguage(next);
-  };
+  const toggleLanguage = useCallback(() => {
+    setLanguage(getLangSnapshot() === 'id' ? 'en' : 'id');
+  }, [setLanguage]);
 
-  const t = (idText: string, enText: string): string => {
-    return language === 'en' ? enText : idText;
-  };
+  const t = useCallback(
+    (idText: string, enText: string): string => {
+      return language === 'en' ? enText : idText;
+    },
+    [language]
+  );
+
+  const value = useMemo(
+    () => ({ language, setLanguage, toggleLanguage, t }),
+    [language, setLanguage, toggleLanguage, t]
+  );
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, toggleLanguage, t }}>
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );

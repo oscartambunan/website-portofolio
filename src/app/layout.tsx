@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Alex_Brush } from "next/font/google";
 import { siteMetadata } from "@/data/profile";
 import { LanguageProvider } from "@/context/LanguageContext";
+import SplashScreen from "@/components/ui/SplashScreen";
+import CursorAmbient from "@/components/ui/CursorAmbient";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -9,6 +11,15 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
   weight: ["300", "400", "500", "600", "700", "800"],
+  preload: true,
+});
+
+const alexBrush = Alex_Brush({
+  variable: "--font-alex-brush",
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -52,7 +63,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Oscar Victorious Putra Tambunan",
-  jobTitle: "Junior Full-Stack Developer",
+  jobTitle: "Junior Full-Stack Developer & DevOps Engineer",
   description: siteMetadata.description,
   url: siteMetadata.siteUrl,
   email: "oss.tam1137@gmail.com",
@@ -66,6 +77,7 @@ const jsonLd = {
   },
   knowsAbout: [
     "Web Development",
+    "DevOps",
     "PHP",
     "MySQL",
     "Linux Administration",
@@ -82,27 +94,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} dark`}
+      className={`${plusJakartaSans.variable} ${alexBrush.variable}`}
     >
       <head>
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-bg-primary text-text-primary font-sans antialiased relative selection:bg-accent/30 selection:text-white">
-        {/* Subtle Ambient Background Lighting - GPU Accelerated Zero-Jank Gradients */}
-        <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden transform-gpu will-change-transform" aria-hidden="true">
-          {/* Top ambient spotlight glow */}
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[1000px] h-[550px] bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.12),transparent_70%)] opacity-80" />
-          {/* Subtle warm accent depth */}
-          <div className="absolute top-[30%] -right-40 w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(14,165,233,0.06),transparent_70%)]" />
-          <div className="absolute top-[60%] -left-40 w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(99,102,241,0.06),transparent_70%)]" />
-          {/* Architectural fine grid overlay */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
-        </div>
-        
-        {/* Main Content */}
+      <body className="min-h-screen bg-[#0d0d0d] text-white font-sans antialiased relative selection:bg-[#c5a059]/35 selection:text-[#0d0d0d]">
+        <SplashScreen />
+        <CursorAmbient />
         <div className="relative z-10">
           <LanguageProvider>
             {children}

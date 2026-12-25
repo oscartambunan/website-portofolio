@@ -17,27 +17,15 @@ export default function LanguageToggle({ className = '' }: { className?: string 
       title={language === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
       className={`${
         className.includes('hidden') ? '' : 'inline-flex '
-      }items-center justify-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-all duration-200 cursor-pointer select-none shadow-sm min-h-[36px] ${
-        language === 'en'
-          ? 'bg-blue-500/15 border-blue-500/35 text-white hover:bg-blue-500/25 ring-1 ring-blue-500/30'
-          : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 hover:border-white/20 text-slate-200 hover:text-white'
-      } ${className}`}
+      }items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full border border-blue-200/[0.15] bg-[#111114]/80 hover:bg-[#1c1c22] text-white transition-colors cursor-pointer select-none min-h-[36px] whitespace-nowrap shrink-0 ${className}`}
     >
-      <Globe className="w-3.5 h-3.5 text-accent shrink-0" />
-      <span className="flex items-center gap-1.5 text-xs font-sans tracking-wide">
-        <span
-          className={`transition-colors ${
-            language === 'id' ? 'text-white font-bold underline underline-offset-2' : 'text-slate-400'
-          }`}
-        >
+      <Globe className="w-3.5 h-3.5 shrink-0 opacity-80" />
+      <span className="flex items-center gap-1 text-xs font-sans tracking-wide">
+        <span className={language === 'id' ? 'font-bold text-blue-300' : 'opacity-50'}>
           ID
         </span>
-        <span className="text-slate-600">/</span>
-        <span
-          className={`transition-colors ${
-            language === 'en' ? 'text-white font-bold underline underline-offset-2' : 'text-slate-400'
-          }`}
-        >
+        <span className="opacity-35">/</span>
+        <span className={language === 'en' ? 'font-bold text-blue-300' : 'opacity-50'}>
           EN
         </span>
       </span>

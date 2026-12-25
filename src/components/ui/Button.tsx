@@ -22,13 +22,13 @@ interface ButtonProps {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-white hover:bg-accent-hover shadow-lg shadow-accent/20 hover:shadow-accent/30',
+    'bg-sky-500 text-[#0f2238] hover:bg-sky-400 shadow-sm font-semibold',
   secondary:
-    'bg-surface text-text-primary hover:bg-surface-hover border border-border-subtle hover:border-border-hover',
+    'bg-[#243f5c] text-white hover:bg-[#2c4b6b] border border-[#3f6286]',
   outline:
-    'bg-transparent text-text-primary border border-border-subtle hover:bg-surface hover:border-border-hover',
+    'bg-transparent text-slate-100 border border-[#3f6286] hover:bg-[#243f5c]',
   ghost:
-    'bg-transparent text-text-secondary hover:text-text-primary hover:bg-surface',
+    'bg-transparent text-slate-300 hover:text-white hover:bg-[#243f5c]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { LazyMotion, domAnimation, m } from "framer-motion";
 import { ArrowRight, Code2, ExternalLink, FileCode2 } from "lucide-react";
 
 const DefaultAvatar = () => (
@@ -39,7 +39,8 @@ export default function MarthaPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary selection:bg-accent/30 font-sans relative">
+    <LazyMotion features={domAnimation} strict>
+      <div className="min-h-screen bg-bg-primary text-text-primary selection:bg-accent/30 font-sans relative">
       {/* Subtle overlay gradient to keep text readable (Particles handled globally) */}
       <div className="fixed inset-0 bg-gradient-to-b from-transparent via-black/50 to-black pointer-events-none z-0" />
 
@@ -54,7 +55,7 @@ export default function MarthaPage() {
         </div>
         
         {/* Header Section */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
@@ -83,21 +84,21 @@ export default function MarthaPage() {
               Readme Architecture
             </a>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* The Creators (Vertical Stack) */}
         <div className="w-full max-w-3xl space-y-6 mb-24">
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
             className="mb-8"
           >
             <h2 className="text-xl font-medium text-neutral-500 uppercase tracking-widest text-center">Tim Pengembang</h2>
-          </motion.div>
+          </m.div>
 
           {creators.map((creator, index) => (
-            <motion.div
+            <m.div
               key={creator.name}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -126,12 +127,12 @@ export default function MarthaPage() {
                   </a>
                 )}
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
 
         {/* Core Technologies & Too Good To Be Waste Sections */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.6 }}
@@ -199,8 +200,9 @@ export default function MarthaPage() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </div>
+    </LazyMotion>
   );
 }
