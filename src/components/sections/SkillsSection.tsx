@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { X } from 'lucide-react';
 import gsap from 'gsap';
@@ -11,7 +11,6 @@ import { useLanguage } from '@/context/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Base CDN for Dashboard Icons (via MCP: dashboard-icons)
 const CDN = 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons';
 
 interface SkillItem {
@@ -256,22 +255,25 @@ function SkillIconButton({
       aria-label={`${skill.name} - Klik untuk penjelasan fungsi`}
       aria-expanded={isSelected}
       title={`${skill.name} (Klik untuk info)`}
-      className={`skill-icon-item h-12 sm:h-13 min-w-[54px] sm:min-w-[62px] px-3 rounded-xl border flex items-center justify-center transition-[transform,background-color,border-color] duration-200 group cursor-pointer active:scale-95 ${isSelected
-        ? 'border-[#c5a059] bg-[#171717] -translate-y-0.5 shadow-[0_6px_18px_rgba(212,175,55,0.16)]'
-        : 'border-transparent bg-transparent hover:bg-blue-500/[0.08] hover:border-blue-300/25 hover:-translate-y-0.5'
-        }`}
+      className={`skill-icon-item h-12 sm:h-13 min-w-[54px] sm:min-w-[62px] px-3 rounded-xl border flex items-center justify-center transition-[transform,background-color,border-color] duration-200 group cursor-pointer active:scale-95 ${
+        isSelected
+          ? 'border-[#c5a059] bg-[#171717] -translate-y-0.5 shadow-[0_6px_18px_rgba(197,160,89,0.16)]'
+          : 'border-transparent bg-transparent hover:bg-blue-500/[0.08] hover:border-blue-300/25 hover:-translate-y-0.5'
+      }`}
     >
       <div
-        className={`w-6 h-6 sm:w-6.5 sm:h-6.5 flex items-center justify-center transition-transform duration-200 relative ${isSelected ? 'scale-110' : 'group-hover:scale-110'
-          }`}
+        className={`w-6 h-6 sm:w-6.5 sm:h-6.5 flex items-center justify-center transition-transform duration-200 relative ${
+          isSelected ? 'scale-110' : 'group-hover:scale-110'
+        }`}
       >
         <Image
           src={skill.icon}
           alt={skill.name}
           width={26}
           height={26}
-          className={`w-full h-full object-contain ${skill.invertOnDark ? 'brightness-0 invert opacity-90' : ''
-            }`}
+          className={`w-full h-full object-contain ${
+            skill.invertOnDark ? 'brightness-0 invert opacity-90' : ''
+          }`}
           unoptimized
         />
       </div>
@@ -285,7 +287,6 @@ function CapabilityRow({
   onSelectSkill,
 }: {
   group: CapabilityGroup;
-  delay?: number;
   selectedSkill: SkillItem | null;
   onSelectSkill: (skill: SkillItem | null) => void;
 }) {
@@ -296,14 +297,12 @@ function CapabilityRow({
       key={group.category}
       className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 pb-8 border-b border-blue-200/[0.1] last:border-b-0 last:pb-0"
     >
-      {/* Category Title */}
       <div className="w-full sm:w-32 lg:w-36 shrink-0 pt-2">
         <h3 className="text-xs sm:text-sm font-bold text-white tracking-wider uppercase">
           {group.category}
         </h3>
       </div>
 
-      {/* Right Column: Icon Grid + Animated Dropdown Card */}
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 p-1">
           {group.skills.map((skill) => {
@@ -319,23 +318,20 @@ function CapabilityRow({
           })}
         </div>
 
-        {/* Dropdown Description Card */}
         {isRowActive && selectedSkill && (
-          <div
-            key={selectedSkill.name}
-            className="overflow-hidden mt-3 animate-blurIn"
-          >
+          <div key={selectedSkill.name} className="overflow-hidden mt-3 animate-blurIn">
             <div className="rounded-xl bg-[#171717] border-l-2 border-[#c5a059] p-4 relative shadow-[0_10px_28px_rgba(2,6,18,0.45)]">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#0d0d0d] border border-white/[0.1] p-1.5 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#050506] border border-white/[0.1] p-1.5 flex items-center justify-center shrink-0">
                     <Image
                       src={selectedSkill.icon}
                       alt={selectedSkill.name}
                       width={22}
                       height={22}
-                      className={`w-full h-full object-contain ${selectedSkill.invertOnDark ? 'brightness-0 invert opacity-95' : ''
-                        }`}
+                      className={`w-full h-full object-contain ${
+                        selectedSkill.invertOnDark ? 'brightness-0 invert opacity-95' : ''
+                      }`}
                       unoptimized
                     />
                   </div>
@@ -349,7 +345,6 @@ function CapabilityRow({
                   </div>
                 </div>
 
-                {/* Tombol X (Close) */}
                 <button
                   type="button"
                   onClick={() => onSelectSkill(null)}
@@ -360,7 +355,6 @@ function CapabilityRow({
                 </button>
               </div>
 
-              {/* Penjelasan Singkat Fungsi */}
               <p className="text-xs sm:text-sm text-slate-100 leading-relaxed mt-2.5 pt-2.5 border-t border-white/15">
                 {selectedSkill.desc}
               </p>
@@ -392,8 +386,8 @@ export default function SkillsSection() {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.55,
-          stagger: 0.035,
+          duration: 0.5,
+          stagger: 0.03,
           ease: 'back.out(1.4)',
           scrollTrigger: {
             trigger: grid,
@@ -410,7 +404,7 @@ export default function SkillsSection() {
   return (
     <AnimatedSection
       id="skills"
-      className="cv-auto py-20 sm:py-28 bg-transparent relative overflow-x-clip font-sans border-b border-blue-200/[0.08]"
+      className="cv-auto py-20 sm:py-28 bg-[#0d0d0d] relative overflow-x-clip font-sans border-b border-white/[0.12]"
     >
       <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 relative z-10">
         <SectionHeading
@@ -421,39 +415,27 @@ export default function SkillsSection() {
           )}
         />
 
-        {/* Open Canvas 2-Column (Zero Wrapper Cards!) Slide in from left & right */}
+        {/* Open Canvas 2-Column */}
         <div
           ref={gridRef}
           className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 xl:gap-20 items-start"
         >
-          {/* Left column slides in from LEFT */}
-          <div
-            data-anim="slide-left"
-            style={{ '--anim-delay': '160ms' } as React.CSSProperties}
-            className="space-y-8 sm:space-y-10"
-          >
-            {CAPABILITIES_LEFT.map((group, idx) => (
+          <div className="space-y-8 sm:space-y-10">
+            {CAPABILITIES_LEFT.map((group) => (
               <CapabilityRow
                 key={group.category}
                 group={group}
-                delay={idx * 0.08}
                 selectedSkill={selectedSkill}
                 onSelectSkill={setSelectedSkill}
               />
             ))}
           </div>
 
-          {/* Right column slides in from RIGHT */}
-          <div
-            data-anim="slide-right"
-            style={{ '--anim-delay': '260ms' } as React.CSSProperties}
-            className="space-y-8 sm:space-y-10"
-          >
-            {CAPABILITIES_RIGHT.map((group, idx) => (
+          <div className="space-y-8 sm:space-y-10">
+            {CAPABILITIES_RIGHT.map((group) => (
               <CapabilityRow
                 key={group.category}
                 group={group}
-                delay={idx * 0.08}
                 selectedSkill={selectedSkill}
                 onSelectSkill={setSelectedSkill}
               />

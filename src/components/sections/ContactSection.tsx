@@ -78,13 +78,13 @@ export default function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative w-full bg-[#0a0a0a] text-white pt-14 sm:pt-16 pb-8 sm:pb-10"
+      className="relative w-full bg-[#0a0a0a] text-white py-10 sm:py-12 lg:pt-4 lg:pb-8"
     >
-      <div className="w-full max-w-[1700px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16">
-        {/* Top Row: Giant Editorial Heading (no arrow) + Direct Email & Location */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end pb-10 sm:pb-12">
+      <div className="w-full max-w-[1700px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 relative z-10">
+        {/* Top Row: Giant Editorial Heading + Direct Email & Location */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-6 sm:pb-8 lg:pb-6">
           <div className="lg:col-span-7">
-            <h2 className="font-luxury text-5xl sm:text-7xl lg:text-[84px] font-normal leading-[0.95] tracking-tight text-white">
+            <h2 className="font-luxury text-4xl sm:text-6xl lg:text-[62px] font-normal leading-[0.95] tracking-tight text-white">
               {t('Hubungi', 'Get In')}
               <br />
               {t('Saya', 'Touch')}
@@ -115,8 +115,8 @@ export default function ContactSection() {
         </div>
 
         {/* Always-Visible Clean Direct Message Form */}
-        <div className="border-t border-white/[0.12] pt-10 pb-12">
-          <h3 className="text-base sm:text-lg font-bold text-white tracking-tight mb-6">
+        <div className="border-t border-white/[0.12] pt-6 sm:pt-7 lg:pt-5 pb-6 sm:pb-8 lg:pb-5">
+          <h3 className="text-sm sm:text-base font-bold text-white tracking-tight mb-4">
             {t('Kirim Pesan Langsung', 'Send a Direct Message')}
           </h3>
 
@@ -134,7 +134,7 @@ export default function ContactSection() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
+          <form onSubmit={handleSubmit} className="max-w-3xl space-y-4 lg:space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <label
@@ -244,9 +244,9 @@ export default function ContactSection() {
         </div>
 
         {/* Hairline Divider + 4-Column Editorial Index */}
-        <div className="border-t border-white/[0.12] pt-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-xs sm:text-sm">
+        <div className="border-t border-white/[0.12] pt-6 lg:pt-5 grid grid-cols-2 md:grid-cols-4 gap-6 text-xs sm:text-sm">
           <div>
-            <p className="text-xs font-medium text-slate-500 mb-4">
+            <p className="text-xs font-medium text-slate-500 mb-2.5">
               {t('Navigasi', 'Navigation')}
             </p>
             <ul className="space-y-2.5 text-slate-200">

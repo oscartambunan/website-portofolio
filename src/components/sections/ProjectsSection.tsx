@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Eye } from 'lucide-react';
+import { Eye, ArrowUpRight, ExternalLink } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { ProjectSummary } from '@/types';
@@ -12,59 +12,433 @@ import { useLanguage } from '@/context/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function ProjectsSection({ projects }: { projects: ProjectSummary[] }) {
+const TOP_SLUGS = [
+  'ovpt-private-homelab-infrastructure',
+  'saring-opini',
+  'labamen-accounting-portal',
+] as const;
+
+interface RelatedLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+interface TopStoryContent {
+  titleId: string;
+  titleEn: string;
+  paragraphsId: string[];
+  paragraphsEn: string[];
+  extraLinks?: RelatedLink[];
+}
+
+const TOP_STORIES: Partial<Record<(typeof TOP_SLUGS)[number], TopStoryContent>> = {
+  'ovpt-private-homelab-infrastructure': {
+    titleId: 'Homelab',
+    titleEn: 'Homelab',
+    paragraphsId: [
+      'Saya membangun dan mengoperasikan ekosistem server lokal bare-metal serta pusat data pribadi ODC dari nol tanpa bergantung pada cloud berbayar. Fondasinya berjalan di atas cluster virtualisasi Proxmox VE 2-node yang mengelola VM KVM dan container LXC terisolasi dengan efisiensi daya rendah untuk operasional 24/7.',
+      'Untuk menjaga keandalan sistem setiap saat, saya mengintegrasikan portal pemantauan terpusat Homarr dan Beszel dengan 6 agen telemetri ringan (CPU, RAM, disk, suhu, load average, dan trafik jaringan) di seluruh node. Penyimpanan file pribadi ditangani mandiri melalui Nextcloud di atas array 3TB, sementara DNS jaringan lokal disaring otomatis oleh AdGuard Home.',
+      'Di sisi layanan publik, server ini menjalankan arsitektur reverse proxy Nginx terpusat (ODC Gateway) yang melayani beberapa aplikasi produksi sekaligus, mulai dari portofolio oscartambunan.my.id, Saring Opini, RS Jiwa Digital Clinic, UGFields SportArena, hingga Kerjain. Seluruh trafik eksternal masuk melalui Cloudflare Zero-Trust Tunnel terenkripsi tanpa membuka satu pun port publik pada router.',
+    ],
+    paragraphsEn: [
+      'I built and operated a bare-metal local server ecosystem and personal ODC data center from the ground up without relying on paid cloud infrastructure. Its foundation runs on a 2-node Proxmox VE virtualization cluster hosting isolated KVM virtual machines and LXC containers tuned for 24/7 low-power operation.',
+      'To maintain reliability across every workload, I integrated a unified Homarr and Beszel observability stack collecting real-time metrics from 6 lightweight node agents (CPU, RAM, disk, thermals, load average, and network throughput). Personal cloud storage runs self-hosted on Nextcloud backed by a 3TB array, paired with AdGuard Home for network-wide DNS filtering.',
+      'On the production side, the server powers a centralized Nginx reverse-proxy gateway (ODC Gateway) serving multiple live applications including oscartambunan.my.id, Saring Opini, RS Jiwa Digital Clinic, UGFields SportArena, and Kerjain. All public traffic flows through encrypted Cloudflare Zero-Trust Tunnels with zero open inbound router ports.',
+    ],
+    extraLinks: [
+      { label: 'oscartambunan.my.id', href: 'https://oscartambunan.my.id', external: true },
+      { label: 'rs-jiwa.oscartambunan.my.id', href: 'https://rs-jiwa.oscartambunan.my.id', external: true },
+      { label: 'ugfields.oscartambunan.my.id', href: 'https://ugfields.oscartambunan.my.id', external: true },
+    ],
+  },
+  'saring-opini': {
+    titleId: 'Saring Opini',
+    titleEn: 'Saring Opini',
+    paragraphsId: [
+      'Saring Opini adalah platform verifikasi berita dan pesan berantai anti-hoax berbasis AI yang berhasil meraih Juara 2 Software Development pada kompetisi KOMPRES 16 Prodi Teknik Informatika Universitas Gunadarma. Aplikasi ini dirancang untuk membantu masyarakat memvalidasi klaim viral secara cepat, objektif, dan transparan.',
+      'Di sisi teknis, sistem memadukan analisis multi-sumber AI dengan arsitektur stateless tanpa database sehingga setiap permintaan verifikasi diproses secara real-time melalui Server-Sent Events (SSE) streaming tanpa menyimpan riwayat sensitif pengguna. Setiap klaim dipecah, dicocokkan terhadap sumber kredibel, lalu disajikan dalam ringkasan terstruktur lengkap dengan tingkat kepercayaan dan rujukan bukti.',
+      'Seluruh aplikasi dibangun menggunakan Next.js 16 dan TypeScript Strict dengan fokus pada kecepatan respons, keamanan input sisi server, serta antarmuka yang bersih dan mudah dipahami di perangkat mobile maupun desktop. Kini Saring Opini berjalan stabil sebagai layanan produksi aktif di atas infrastruktur server mandiri.',
+    ],
+    paragraphsEn: [
+      'Saring Opini is an AI-powered news verification and anti-hoax platform that won 2nd Place in Software Development at KOMPRES 16, Universitas Gunadarma. It is built to help everyday users validate viral claims quickly, objectively, and transparently.',
+      'Technically, the platform combines multi-source AI analysis with a stateless zero-database architecture. Every verification request streams in real time via Server-Sent Events (SSE) without retaining sensitive user history, breaking down each claim against credible sources with structured confidence scores and cited evidence.',
+      'Engineered with Next.js 16 and strict TypeScript, the app prioritizes low-latency streaming, server-side input protection, and a clear reading experience across mobile and desktop. Saring Opini runs continuously in production on self-hosted infrastructure.',
+    ],
+  },
+  'labamen-accounting-portal': {
+    titleId: 'Lab. Akuntansi Menengah',
+    titleEn: 'Intermediate Accounting Lab',
+    paragraphsId: [
+      'Merancang dan memelihara ekosistem web terpadu untuk Laboratorium Akuntansi Menengah Universitas Gunadarma yang digunakan secara aktif oleh mahasiswa, asisten, dan staf pengajar. Ekosistem ini menyatukan portal publik mahasiswa (ak-menengah.com), dashboard admin internal berbasis PHP dan MySQL, serta layanan API Media Gateway terpisah.',
+      'Portal publik menyediakan akses cepat terhadap jadwal praktikum, modul pembelajaran, pengumuman resmi, dan informasi kegiatan laboratorium. Sementara itu, dashboard admin internal mempermudah pengelolaan konten, data praktikum, dan alur administrasi operasional secara terpusat dengan kontrol hak akses yang rapi.',
+      'Di luar pengembangan perangkat lunak, saya juga bertanggung jawab langsung atas operasional teknis laboratorium sehari-hari, termasuk pemeliharaan rutin PC praktikum, instalasi serta pembaruan software akademik (Office & Zahir Accounting), dan menjaga kestabilan database produksi agar seluruh sesi praktikum berjalan lancar tanpa hambatan.',
+    ],
+    paragraphsEn: [
+      'Designed and maintained an integrated web ecosystem for the Intermediate Accounting Laboratory at Universitas Gunadarma, serving students, teaching assistants, and staff. The platform unifies the public student portal (ak-menengah.com), an internal PHP and MySQL admin dashboard, and a dedicated Media Gateway API service.',
+      'The public portal streamlines access to practicum schedules, learning modules, official announcements, and lab updates, while the internal dashboard centralizes content publishing, practicum records, and day-to-day operational workflows with role-based access control.',
+      'Beyond software engineering, I also oversee daily lab IT operations including routine PC maintenance, academic software deployments (Office & Zahir Accounting), and production database reliability to keep every practicum session running smoothly.',
+    ],
+    extraLinks: [
+      { label: 'ak-menengah.com', href: 'https://www.ak-menengah.com/', external: true },
+    ],
+  },
+};
+
+function TopProjectRow({
+  project,
+  index,
+}: {
+  project: ProjectSummary;
+  index: number;
+}) {
   const { language, t } = useLanguage();
-  const gridRef = useRef<HTMLDivElement>(null);
+  const story = TOP_STORIES[project.slug as (typeof TOP_SLUGS)[number]];
+
+  const defaultTitle = (language === 'en' && project.nameEn ? project.nameEn : project.name)
+    .split('(')[0]
+    .trim();
+  const title = story ? (language === 'en' ? story.titleEn : story.titleId) : defaultTitle;
+
+  const paragraphs = story
+    ? language === 'en'
+      ? story.paragraphsEn
+      : story.paragraphsId
+    : (language === 'en'
+      ? project.overviewEn || project.purposeEn || project.purpose
+      : project.overview || project.purpose
+    )
+      .split('\n\n')
+      .filter(Boolean);
+
+  const targetUrl = `/projects/${project.slug}`;
+  const rank = String(index + 1).padStart(2, '0');
+  const isImageRight = index % 2 === 1;
+
+  const thumbs =
+    project.galleryUrls && project.galleryUrls.length > 0
+      ? project.galleryUrls
+      : project.imageUrl
+        ? [project.imageUrl]
+        : [];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const rowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
+    const el = rowRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { rootMargin: '120px 0px', threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (thumbs.length <= 1 || isPaused || !isInView) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) {
+        setActiveIndex((prev) => (prev + 1) % thumbs.length);
+      }
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [thumbs.length, isPaused, isInView]);
+
+  const activeImg = thumbs[activeIndex] || thumbs[0] || '';
+
+  // Merge internal case-study link + project links + extra ODC links cleanly
+  const relatedLinks: RelatedLink[] = [
+    ...(project.links?.map((l) => ({
+      label: l.label,
+      href: l.url,
+      external: l.url.startsWith('http'),
+    })) ?? []),
+    ...(story?.extraLinks ?? []),
+  ];
+  const seenHref = new Set<string>();
+  const uniqueLinks = relatedLinks.filter((l) => {
+    if (seenHref.has(l.href)) return false;
+    seenHref.add(l.href);
+    return true;
+  });
+
+  return (
+    <div ref={rowRef} className="top-project-item grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start pb-16 sm:pb-24 border-b border-white/[0.12] last:border-b-0 last:pb-0">
+      {/* STICKY Photo + Interactive Preview Thumbnails (alternates LEFT / RIGHT / LEFT) */}
+      <div
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className={`lg:col-span-6 lg:sticky lg:top-24 space-y-4 ${isImageRight ? 'lg:order-2' : 'lg:order-1'
+          }`}
+      >
+        <Link
+          href={targetUrl}
+          className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#111114] border-2 border-[#254b8c]/70 hover:border-[#c5a059] shadow-[0_16px_44px_rgba(0,0,0,0.5)] transition-colors duration-300 block"
+        >
+          {thumbs.length > 0 ? (
+            thumbs.map((url, idx) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={url}
+                src={url}
+                alt={`${title} ${idx + 1}`}
+                loading="lazy"
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-cover object-top transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${url === activeImg
+                  ? 'opacity-100 scale-100 group-hover:scale-[1.03]'
+                  : 'opacity-0 scale-105 pointer-events-none'
+                  }`}
+              />
+            ))
+          ) : (
+            <div className="w-full h-full flex items-center justify-center p-4 text-slate-400 text-sm font-semibold">
+              {title}
+            </div>
+          )}
+
+          <span
+            aria-hidden="true"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#c5a059] group-hover:bg-[#d8b774] border-2 border-[#0d0d0d] shadow-[2px_2px_0_#0d0d0d] text-[#0d0d0d] flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+          >
+            <Eye className="w-4 h-4 stroke-[2.5]" />
+          </span>
+        </Link>
+
+        {/* Small Interactive Gallery Previews Under Main Photo (LEFT side) */}
+        {thumbs.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            {thumbs.map((url, tIdx) => {
+              const isSelected = activeImg === url;
+              return (
+                <button
+                  key={url}
+                  type="button"
+                  onClick={() => setActiveIndex(tIdx)}
+                  onMouseEnter={() => setActiveIndex(tIdx)}
+                  aria-label={`${title} preview ${tIdx + 1}`}
+                  className={`w-16 sm:w-20 aspect-[16/10] rounded-lg overflow-hidden border transition-all duration-200 cursor-pointer bg-[#111114] ${isSelected
+                    ? 'border-[#c5a059] ring-1 ring-[#c5a059]/60 scale-[1.04]'
+                    : 'border-white/[0.14] opacity-65 hover:opacity-100 hover:border-white/40'
+                    }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={url}
+                    alt={`${title} ${tIdx + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Scrolling Story Content (top-aligned flush with image top edge) */}
+      <div
+        className={`lg:col-span-6 lg:pb-12 space-y-6 ${isImageRight ? 'lg:order-1' : 'lg:order-2'
+          }`}
+      >
+        <div className="top-story-head">
+          <div className="flex items-center gap-3 mb-3">
+            <span className="font-mono text-2xl sm:text-3xl font-extrabold text-[#c5a059] tabular-nums leading-none">
+              {rank}
+            </span>
+            <span className="h-px w-8 bg-[#c5a059]/60" aria-hidden="true" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400">
+              Top {index + 1}
+            </span>
+          </div>
+
+          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold uppercase tracking-tight text-white hover:text-[#d8b774] transition-colors leading-tight">
+            <Link href={targetUrl} className="hover:underline">
+              {title}
+            </Link>
+          </h3>
+        </div>
+
+        {/* Substantial Story Paragraphs */}
+        <div className="space-y-4 sm:space-y-5">
+          {paragraphs.map((para, pIdx) => (
+            <p
+              key={pIdx}
+              className="top-story-para text-xs sm:text-sm lg:text-[15px] text-slate-300 leading-relaxed text-justify"
+            >
+              {para}
+            </p>
+          ))}
+        </div>
+
+        {/* Tech Stack */}
+        <div className="top-story-para flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 text-[11px] font-mono text-slate-400 border-t border-white/[0.1]">
+          {project.technologies.map((tech) => (
+            <span key={tech} className="text-slate-300">
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        {/* Related Links */}
+        <div className="top-story-para pt-2 space-y-3">
+          <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#c5a059]">
+            {t('Tautan Terkait', 'Related Links')}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+            <Link
+              href={targetUrl}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white hover:text-[#d8b774] border-b border-[#c5a059] pb-0.5 transition-colors"
+            >
+              <span>{t('Baca Dokumentasi Lengkap', 'Read Full Case Study')}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+
+            {uniqueLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-[#d8b774] border-b border-white/20 hover:border-[#d8b774] pb-0.5 transition-colors"
+              >
+                <span>{link.label}</span>
+                {link.external && <ExternalLink className="w-3 h-3 opacity-75" />}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ProjectsSection({ projects }: { projects: ProjectSummary[] }) {
+  const { language, t } = useLanguage();
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  const projectMap = new Map(projects.map((p) => [p.slug, p]));
+  const topProjects = TOP_SLUGS.map((slug) => projectMap.get(slug)).filter(
+    (p): p is ProjectSummary => Boolean(p)
+  );
+  const topSlugSet = new Set<string>(TOP_SLUGS);
+  const otherProjects = projects.filter((p) => !topSlugSet.has(p.slug));
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      // Unique 3D perspective unfold + tactile eye-badge pop cascade
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: grid,
-          start: 'top 84%',
-          once: true,
-        },
+      // Smooth individual reveals for each paragraph/block as user scrolls beside sticky photo
+      const rows = gsap.utils.toArray<HTMLElement>('.top-project-item');
+      rows.forEach((row) => {
+        const head = row.querySelector('.top-story-head');
+        if (head) {
+          gsap.fromTo(
+            head,
+            { opacity: 0, y: 40 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.85,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: head,
+                start: 'top 86%',
+                once: true,
+              },
+            }
+          );
+        }
+
+        const paras = row.querySelectorAll('.top-story-para');
+        paras.forEach((p) => {
+          gsap.fromTo(
+            p,
+            { opacity: 0, y: 28, filter: 'blur(5px)' },
+            {
+              opacity: 1,
+              y: 0,
+              filter: 'blur(0px)',
+              duration: 0.8,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: p,
+                start: 'top 88%',
+                once: true,
+              },
+            }
+          );
+        });
       });
 
-      tl.fromTo(
-        '.project-card-item',
-        {
-          opacity: 0,
-          y: 52,
-          rotateX: 22,
-          scale: 0.9,
-          transformPerspective: 1100,
-          transformOrigin: 'center bottom',
-        },
-        {
-          opacity: 1,
-          y: 0,
-          rotateX: 0,
-          scale: 1,
-          duration: 0.78,
-          stagger: { amount: 0.52, from: 'start' },
-          ease: 'power3.out',
+      // Many More: 3D perspective unfold cascade
+      const moreGrid = root.querySelector('.more-projects-grid');
+      if (moreGrid) {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: moreGrid,
+            start: 'top 85%',
+            once: true,
+          },
+        });
+
+        tl.fromTo(
+          '.project-card-item',
+          {
+            opacity: 0,
+            y: 44,
+            rotateX: 18,
+            scale: 0.92,
+            transformPerspective: 1100,
+            transformOrigin: 'center bottom',
+          },
+          {
+            opacity: 1,
+            y: 0,
+            rotateX: 0,
+            scale: 1,
+            duration: 0.72,
+            stagger: { amount: 0.42, from: 'start' },
+            ease: 'power3.out',
+          }
+        ).fromTo(
+          '.project-eye-badge',
+          { scale: 0, rotate: -65 },
+          {
+            scale: 1,
+            rotate: 0,
+            duration: 0.45,
+            stagger: { amount: 0.35, from: 'start' },
+            ease: 'back.out(2.2)',
+          },
+          '-=0.45'
+        );
+        const moreWrap = root.querySelector('.more-projects-wrap');
+        if (moreWrap && window.matchMedia('(min-width: 1024px)').matches) {
+          gsap.to(moreWrap, {
+            scale: 0.94,
+            y: -28,
+            opacity: 0.45,
+            filter: 'blur(3px)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: moreWrap,
+              start: 'bottom 88%',
+              end: 'bottom 18%',
+              scrub: 0.6,
+            },
+          });
         }
-      ).fromTo(
-        '.project-eye-badge',
-        { scale: 0, rotate: -65 },
-        {
-          scale: 1,
-          rotate: 0,
-          duration: 0.5,
-          stagger: { amount: 0.45, from: 'start' },
-          ease: 'back.out(2.2)',
-        },
-        '-=0.55'
-      );
-    }, grid);
+      }
+    }, root);
 
     return () => ctx.revert();
   }, [projects.length]);
@@ -74,7 +448,7 @@ export default function ProjectsSection({ projects }: { projects: ProjectSummary
       id="projects"
       className="cv-auto py-20 sm:py-28 bg-[#0d0d0d] relative overflow-x-clip border-b border-white/[0.12]"
     >
-      <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16">
+      <div ref={sectionRef} className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16">
         <SectionHeading
           title={t('Karya & Proyek Terpilih', 'Selected Works')}
           subtitle={t(
@@ -83,82 +457,95 @@ export default function ProjectsSection({ projects }: { projects: ProjectSummary
           )}
         />
 
-        {/* 2 Columns on Mobile, 3 Columns on Desktop */}
-        <div
-          ref={gridRef}
-          className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-7 items-stretch"
-        >
-          {projects.map((project) => {
-            const title = (language === 'en' && project.nameEn ? project.nameEn : project.name)
-              .split('(')[0]
-              .trim();
-            const purpose =
-              language === 'en' && project.purposeEn ? project.purposeEn : project.purpose;
-            const targetUrl = `/projects/${project.slug}`;
-
-            return (
-              <div key={project.slug} className="project-card-item h-full will-change-transform">
-                <Link
-                  href={targetUrl}
-                  className="group relative flex flex-col h-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#0a0a0a] border-2 border-[#254b8c] hover:border-[#c5a059] shadow-[0_4px_0_#171717] sm:shadow-[0_6px_0_#171717] hover:shadow-[0_8px_0_#c5a059] hover:-translate-y-1.5 active:translate-y-0 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                >
-                  {/* Top Visual Area + Floating Eye Button */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0d0d0d] border-b-2 border-[#254b8c] group-hover:border-[#c5a059] transition-colors">
-                    {project.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={project.imageUrl}
-                        alt={title}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center p-2 text-slate-400 text-[10px] sm:text-xs font-semibold text-center">
-                        {title}
-                      </div>
-                    )}
-
-                    {/* Floating Circular View Button */}
-                    <span
-                      aria-hidden="true"
-                      className="project-eye-badge absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-[#c5a059] group-hover:bg-[#d8b774] border-2 border-[#0d0d0d] shadow-[2px_2px_0_#0d0d0d] text-[#0d0d0d] flex items-center justify-center transition-[transform,background-color] duration-300 group-hover:scale-110 group-hover:-rotate-6"
-                    >
-                      <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-                    </span>
-                  </div>
-
-                  {/* Bottom Content Area */}
-                  <div className="flex-1 flex flex-col justify-between p-3 sm:p-5 lg:p-6">
-                    <div>
-                      <h3 className="text-xs sm:text-base lg:text-lg font-extrabold uppercase tracking-tight text-[#c5a059] group-hover:text-[#d8b774] transition-colors mb-1.5 sm:mb-2 leading-snug line-clamp-2">
-                        {title}
-                      </h3>
-
-                      <p className="text-[11px] sm:text-xs lg:text-sm text-slate-300 leading-relaxed line-clamp-2 sm:line-clamp-3">
-                        {purpose}
-                      </p>
-                    </div>
-
-                    {/* Subtle Tech Footer Line */}
-                    <div className="mt-3 sm:mt-5 pt-2.5 sm:pt-3.5 border-t border-blue-200/[0.12] flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 text-[9.5px] sm:text-[11px] font-mono text-slate-400">
-                      {project.technologies.slice(0, 2).map((tech) => (
-                        <span key={tech} className="text-blue-200/85 truncate max-w-full">
-                          {tech}
-                        </span>
-                      ))}
-                      {project.totalTechCount > 2 && (
-                        <span className="text-slate-500">
-                          +{project.totalTechCount - 2}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            );
-          })}
+        {/* TOP 3 STICKY-LEFT PHOTO + SCROLLING-RIGHT STORY */}
+        <div className="space-y-16 sm:space-y-24 lg:space-y-28 mb-20 sm:mb-28">
+          {topProjects.map((project, idx) => (
+            <TopProjectRow key={project.slug} project={project} index={idx} />
+          ))}
         </div>
+
+        {/* MANY MORE */}
+        {otherProjects.length > 0 && (
+          <div className="more-projects-wrap will-change-transform origin-top">
+            <SectionHeading
+              title={t('Many More', 'Many More')}
+              subtitle={t(
+                `${String(otherProjects.length).padStart(2, '0')} proyek lainnya yang pernah dibangun.`,
+                `${String(otherProjects.length).padStart(2, '0')} additional projects built.`
+              )}
+              className="mb-7 sm:mb-9"
+            />
+
+            <div className="more-projects-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 items-stretch">
+              {otherProjects.map((project) => {
+                const title = (language === 'en' && project.nameEn ? project.nameEn : project.name)
+                  .split('(')[0]
+                  .trim();
+                const purpose =
+                  language === 'en' && project.purposeEn ? project.purposeEn : project.purpose;
+                const targetUrl = `/projects/${project.slug}`;
+
+                return (
+                  <div key={project.slug} className="project-card-item h-full will-change-transform">
+                    <Link
+                      href={targetUrl}
+                      className="group relative flex flex-col h-full rounded-xl overflow-hidden bg-[#0a0a0a] border border-[#254b8c] hover:border-[#c5a059] shadow-[0_3px_0_#171717] hover:shadow-[0_6px_0_#c5a059] hover:-translate-y-1 active:translate-y-0 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0d0d0d] border-b border-[#254b8c] group-hover:border-[#c5a059] transition-colors">
+                        {project.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={project.imageUrl}
+                            alt={title}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center p-2 text-slate-400 text-[10px] font-semibold text-center">
+                            {title}
+                          </div>
+                        )}
+
+                        <span
+                          aria-hidden="true"
+                          className="project-eye-badge absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#c5a059] group-hover:bg-[#d8b774] border-2 border-[#0d0d0d] shadow-[1.5px_1.5px_0_#0d0d0d] text-[#0d0d0d] flex items-center justify-center transition-[transform,background-color] duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                        >
+                          <Eye className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </span>
+                      </div>
+
+                      <div className="flex-1 flex flex-col justify-between p-3 sm:p-4">
+                        <div>
+                          <h4 className="text-[11px] sm:text-xs lg:text-sm font-extrabold uppercase tracking-tight text-[#c5a059] group-hover:text-[#d8b774] transition-colors mb-1 leading-snug line-clamp-2">
+                            {title}
+                          </h4>
+
+                          <p className="text-[10.5px] sm:text-xs text-slate-300 leading-relaxed line-clamp-2">
+                            {purpose}
+                          </p>
+                        </div>
+
+                        <div className="mt-2.5 pt-2 border-t border-white/[0.1] flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9.5px] sm:text-[10px] font-mono text-slate-400">
+                          {project.technologies.slice(0, 2).map((tech) => (
+                            <span key={tech} className="text-slate-300 truncate max-w-full">
+                              {tech}
+                            </span>
+                          ))}
+                          {project.totalTechCount > 2 && (
+                            <span className="text-slate-500">
+                              +{project.totalTechCount - 2}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </AnimatedSection>
   );

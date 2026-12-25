@@ -27,58 +27,102 @@ export default function CertificationsSection() {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [lightboxCert, setLightboxCert] = useState<Certification | null>(null);
   const touchStartXRef = useRef<number | null>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const section = sectionRef.current;
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!section || !stage) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
+    const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
-      // Unique cinematic horizontal aperture wipe + gentle zoom settle
+      // Center-expanding champagne gold seam between Many More & Certifications
       gsap.fromTo(
-        stage,
+        '.cert-seam-line',
+        { scaleX: 0 },
         {
-          clipPath: 'inset(0% 18% 0% 18%)',
-          scale: 0.94,
-          opacity: 0.15,
-        },
-        {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          scale: 1,
-          opacity: 1,
-          duration: 0.95,
-          ease: 'power4.out',
-          clearProps: 'clipPath,transform',
+          scaleX: 1,
+          ease: 'none',
           scrollTrigger: {
-            trigger: stage,
-            start: 'top 82%',
-            once: true,
+            trigger: section,
+            start: 'top 95%',
+            end: 'top 42%',
+            scrub: 0.5,
           },
         }
       );
 
-      gsap.fromTo(
-        '.cert-nav-reveal',
-        { y: 24, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: stage,
-            start: 'top 72%',
-            once: true,
+      mm.add('(min-width: 1024px)', () => {
+        // Scroll-linked iris aperture + gentle 3D lift into full unclipped slider
+        gsap.fromTo(
+          stage,
+          {
+            clipPath: 'inset(6% 18% 6% 18% round 28px)',
+            scale: 0.9,
+            y: 52,
+            opacity: 0.25,
           },
-        }
-      );
-    }, stage);
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 0px)',
+            scale: 1,
+            y: 0,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 90%',
+              end: 'top 22%',
+              scrub: 0.65,
+            },
+          }
+        );
 
-    return () => ctx.revert();
+        gsap.fromTo(
+          '.cert-nav-reveal',
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 65%',
+              end: 'top 20%',
+              scrub: 0.6,
+            },
+          }
+        );
+      });
+
+      mm.add('(max-width: 1023px)', () => {
+        gsap.fromTo(
+          stage,
+          { y: 28, opacity: 0, scale: 0.96 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.75,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: stage,
+              start: 'top 85%',
+              once: true,
+            },
+          }
+        );
+      });
+    }, section);
+
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
   }, []);
 
   const total = certifications.length;
@@ -127,8 +171,15 @@ export default function CertificationsSection() {
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <AnimatedSection id="certifications" className="cv-auto py-20 sm:py-28 bg-[#0a0a0c]/75 relative overflow-hidden font-sans border-b border-blue-200/[0.08]">
-        <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 relative z-10">
+      <AnimatedSection id="certifications" className="cv-auto py-20 sm:py-28 bg-[#0a0a0c] relative overflow-hidden font-sans border-b border-blue-200/[0.08] shadow-[0_-24px_60px_rgba(0,0,0,0.75)]">
+        <div ref={sectionRef} className="relative z-10">
+          {/* Center-expanding gold seam accent on scroll */}
+          <span
+            aria-hidden="true"
+            className="cert-seam-line absolute -top-20 sm:-top-28 inset-x-0 h-[2px] bg-[#c5a059]/70 origin-center pointer-events-none"
+          />
+
+          <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 relative z-10">
           {/* Editorial Section Header */}
           <SectionHeading
             title={t('Sertifikasi & Penghargaan', 'Certifications & Honors')}
@@ -234,6 +285,8 @@ export default function CertificationsSection() {
                         <img
                           src={cert.thumbnail}
                           alt={cert.name}
+                          loading={index === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
                           className="w-full h-full object-contain transition-transform duration-500 group-hover/img:scale-[1.03]"
                         />
                       ) : (
@@ -336,6 +389,7 @@ export default function CertificationsSection() {
               ))}
             </div>
           </div>
+        </div>
         </div>
 
         {/* Lightbox Modal: Tampilan Layar Penuh Bebas Distraksi */}

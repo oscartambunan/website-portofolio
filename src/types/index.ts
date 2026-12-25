@@ -88,7 +88,11 @@ export interface ProjectSummary {
   nameEn?: string;
   purpose: string;
   purposeEn?: string;
+  overview?: string | null;
+  overviewEn?: string | null;
   imageUrl?: string;
+  galleryUrls?: string[];
+  links?: ProjectLink[];
   technologies: string[];
   totalTechCount: number;
 }

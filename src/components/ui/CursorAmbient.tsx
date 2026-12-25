@@ -17,11 +17,9 @@ export default function CursorAmbient() {
     let currentX = targetX;
     let currentY = targetY;
     let rafId = 0;
+    let running = false;
 
-    const tick = () => {
-      currentX += (targetX - currentX) * 0.08;
-      currentY += (targetY - currentY) * 0.08;
-
+    const applyFrame = () => {
       if (glowRef.current) {
         glowRef.current.style.transform = `translate3d(${currentX - 280}px, ${currentY - 280}px, 0)`;
       }
@@ -29,21 +27,59 @@ export default function CursorAmbient() {
         gridRef.current.style.setProperty('--mx', `${currentX}px`);
         gridRef.current.style.setProperty('--my', `${currentY}px`);
       }
+    };
 
+    const stop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      running = false;
+    };
+
+    const tick = () => {
+      const dx = targetX - currentX;
+      const dy = targetY - currentY;
+
+      if (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3) {
+        currentX = targetX;
+        currentY = targetY;
+        applyFrame();
+        stop();
+        return;
+      }
+
+      currentX += dx * 0.08;
+      currentY += dy * 0.08;
+      applyFrame();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (running || document.hidden) return;
+      running = true;
       rafId = requestAnimationFrame(tick);
     };
 
     const onMove = (e: PointerEvent) => {
       targetX = e.clientX;
       targetY = e.clientY;
+      start();
     };
 
+    const onVisibility = () => {
+      if (document.hidden) stop();
+    };
+
+    // Paint initial ambient position once, then sleep until pointer moves
+    applyFrame();
     window.addEventListener('pointermove', onMove, { passive: true });
-    rafId = requestAnimationFrame(tick);
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stop();
       window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 

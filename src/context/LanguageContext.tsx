@@ -1,6 +1,13 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
 
 export type Language = 'id' | 'en';
 
@@ -36,8 +43,22 @@ const getLangSnapshot = (): Language => {
 
 const getLangServerSnapshot = (): Language => 'id';
 
+const emptySubscribe = () => () => {};
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const language = useSyncExternalStore(subscribeLang, getLangSnapshot, getLangServerSnapshot);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const storedLanguage = useSyncExternalStore(
+    subscribeLang,
+    getLangSnapshot,
+    getLangServerSnapshot
+  );
+
+  // Use 'id' until client hydration completes to guarantee zero SSR/CSR mismatch
+  const language: Language = isClient ? storedLanguage : 'id';
 
   useEffect(() => {
     document.documentElement.lang = language;

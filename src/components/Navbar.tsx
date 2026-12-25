@@ -93,13 +93,9 @@ export default function Navbar() {
             Oscar Tambunan
           </a>
 
-          {/* Desktop Pill Nav (Gold Border + Liquid Glass Blue Active Pill) */}
+          {/* Desktop Nav (No outer capsule, liquid-glass blue active pill) */}
           <ul
-            className={`hidden lg:flex items-center gap-0.5 p-1 rounded-full border transition-colors duration-300 ${
-              isScrolled
-                ? 'bg-[#0d0d0d]/85 border-[#c5a059]/60 backdrop-blur-xl'
-                : 'bg-[#0d0d0d]/65 border-[#c5a059]/50 backdrop-blur-md'
-            }`}
+            className="hidden lg:flex items-center gap-1"
             role="list"
           >
             {navigationItems.map((item) => {

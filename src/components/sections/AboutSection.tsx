@@ -32,26 +32,27 @@ interface PillarItem {
 
 const PILLARS: PillarItem[] = [
   {
-    id: 'hardware-systems',
-    index: '01',
-    title: 'Hardware & Systems Infrastructure',
-    wallpaper: '/images/wallpapers/odc-hardware.webp',
-    icon: Server,
-  },
-  {
     id: 'asset',
-    index: '02',
+    index: '01',
     title: 'Asset Management',
     wallpaper: '/images/wallpapers/asset-management.webp',
     icon: PieChart,
+  },
+  {
+    id: 'hardware-systems',
+    index: '02',
+    title: 'Hardware & Systems Infrastructure',
+    wallpaper: '/images/wallpapers/odc-hardware.webp',
+    icon: Server,
   },
 ];
 
 export default function AboutSection() {
   const { t } = useLanguage();
-  const [activeId, setActiveId] = useState<CardId>('hardware-systems');
+  const [activeId, setActiveId] = useState<CardId>('asset');
   const [expandedId, setExpandedId] = useState<CardId | null>(null);
   const [mobileSelectedId, setMobileSelectedId] = useState<CardId | null>(null);
+  const desktopStageRef = useRef<HTMLDivElement>(null);
   const blockRefs = useRef<Record<CardId, HTMLDivElement | null>>({
     'hardware-systems': null,
     asset: null,
@@ -182,7 +183,10 @@ export default function AboutSection() {
         </div>
 
         {/* DESKTOP VIEW (>= lg): Sticky Left Image + Scrolling Right Editorial Content */}
-        <div className="hidden lg:grid lg:grid-cols-12 gap-16 items-start">
+        <div
+          ref={desktopStageRef}
+          className="hidden lg:grid lg:grid-cols-12 gap-16 items-start will-change-transform"
+        >
           {/* LEFT: Stationary Sticky Image Showcase */}
           <div className="lg:col-span-5 lg:sticky lg:top-28">
             <div

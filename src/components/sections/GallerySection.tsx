@@ -107,7 +107,7 @@ export default function GallerySection({ initialImages }: GallerySectionProps) {
     <LazyMotion features={domAnimation} strict>
       <AnimatedSection
         id="gallery"
-        className="cv-auto py-20 sm:py-28 bg-transparent relative overflow-hidden font-sans border-b border-blue-200/[0.08]"
+        className="cv-auto py-16 sm:py-20 lg:py-0 bg-[#0d0d0d] relative overflow-hidden font-sans border-b border-white/[0.12] lg:border-b-0"
       >
         <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 relative z-10">
           <SectionHeading
@@ -116,6 +116,7 @@ export default function GallerySection({ initialImages }: GallerySectionProps) {
               'Koleksi bidikan fotografi jalanan, arsitektur, dan komposisi visual melalui lensa kamera.',
               'Everyday moments, architecture, and textures captured through physical glass.'
             )}
+            className="lg:pb-3 lg:mb-5"
           />
         </div>
 
@@ -123,11 +124,11 @@ export default function GallerySection({ initialImages }: GallerySectionProps) {
         <div
           data-anim="clip-img"
           style={{ '--anim-delay': '180ms' } as React.CSSProperties}
-          className="w-full relative overflow-hidden py-4 select-none"
+          className="w-full relative overflow-hidden py-2 lg:py-1 select-none"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <div className="relative w-full max-w-[620px] mx-auto h-[460px] sm:h-[520px] flex items-center justify-center">
+          <div className="relative w-full max-w-[620px] mx-auto h-[380px] sm:h-[440px] lg:h-[clamp(300px,54vh,500px)] flex items-center justify-center">
             {images.map((image, index) => {
               // Calculate shortest relative circular distance
               let diff = index - currentIndex;
@@ -213,6 +214,8 @@ export default function GallerySection({ initialImages }: GallerySectionProps) {
                       <img
                         src={`/images/photography/${image}`}
                         alt={title}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
                         className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/img:scale-[1.04]"
                       />
 
@@ -237,7 +240,7 @@ export default function GallerySection({ initialImages }: GallerySectionProps) {
           </div>
 
           {/* Minimalist Bottom Navigation Bar: [ ← ] 01 / 05 [ → ] */}
-          <div className="flex flex-col items-center gap-4 mt-8 sm:mt-10">
+          <div className="flex flex-col items-center gap-3 lg:gap-2.5 mt-6 sm:mt-8 lg:mt-4">
             <div className="flex items-center justify-center gap-6 sm:gap-8">
               <button
                 type="button"
