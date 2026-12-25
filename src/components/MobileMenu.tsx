@@ -122,13 +122,26 @@ export default function MobileMenu({ isOpen, onClose, activeSection }: MobileMen
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    onClick={onClose}
+                    onClick={(e) => {
+                      if (sectionId === 'contact') {
+                        e.preventDefault();
+                        onClose();
+                        setTimeout(() => {
+                          window.scrollTo({
+                            top: document.documentElement.scrollHeight,
+                            behavior: 'smooth',
+                          });
+                        }, 120);
+                        return;
+                      }
+                      onClose();
+                    }}
                     className={`
                       block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150
-                      flex items-center
+                      flex items-center border
                       ${isActive
-                        ? 'text-[#0d0d0d] bg-[#c5a059] font-bold shadow-sm'
-                        : 'text-slate-200 hover:text-[#d8b774] hover:bg-white/[0.06]'
+                        ? 'bg-[#254b8c]/55 backdrop-blur-md border-white/25 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]'
+                        : 'border-transparent text-slate-200 hover:text-[#d8b774] hover:bg-white/[0.06]'
                       }
                     `}
                   >

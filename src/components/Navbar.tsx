@@ -34,8 +34,10 @@ export default function Navbar() {
   const { t } = useLanguage();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isAtBottom, setIsAtBottom] = useState(false);
   const progressBarRef = useRef<HTMLDivElement>(null);
-  const activeSection = useActiveSection(sectionIds);
+  const observedSection = useActiveSection(sectionIds);
+  const activeSection = isAtBottom ? 'contact' : observedSection;
 
   useEffect(() => {
     let rafId = 0;
@@ -44,8 +46,10 @@ export default function Navbar() {
       const scrollY = window.scrollY;
       setIsScrolled(scrollY > 36);
 
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setIsAtBottom(maxScroll > 0 && scrollY >= maxScroll - 120);
+
       if (progressBarRef.current) {
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
         const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
         progressBarRef.current.style.transform = `scaleX(${progress})`;
       }
@@ -89,12 +93,12 @@ export default function Navbar() {
             Oscar Tambunan
           </a>
 
-          {/* Desktop Pill Nav */}
+          {/* Desktop Pill Nav (Gold Border + Liquid Glass Blue Active Pill) */}
           <ul
             className={`hidden lg:flex items-center gap-0.5 p-1 rounded-full border transition-colors duration-300 ${
               isScrolled
-                ? 'bg-[#171717]/80 border-[#254b8c]'
-                : 'bg-[#0d0d0d]/65 border-white/[0.12] backdrop-blur-md'
+                ? 'bg-[#0d0d0d]/85 border-[#c5a059]/60 backdrop-blur-xl'
+                : 'bg-[#0d0d0d]/65 border-[#c5a059]/50 backdrop-blur-md'
             }`}
             role="list"
           >
@@ -106,10 +110,21 @@ export default function Navbar() {
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 inline-flex items-center ${
+                    onClick={
+                      sectionId === 'contact'
+                        ? (e) => {
+                            e.preventDefault();
+                            window.scrollTo({
+                              top: document.documentElement.scrollHeight,
+                              behavior: 'smooth',
+                            });
+                          }
+                        : undefined
+                    }
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 inline-flex items-center border ${
                       isActive
-                        ? 'bg-[#c5a059] text-[#0a0a0a] font-bold'
-                        : 'text-slate-200 hover:text-[#d8b774] hover:bg-white/[0.06]'
+                        ? 'bg-[#254b8c]/55 backdrop-blur-md border-white/25 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(0,0,0,0.3)]'
+                        : 'border-transparent text-slate-200 hover:text-[#d8b774] hover:bg-white/[0.06]'
                     }`}
                   >
                     {navTranslations[item.href]
