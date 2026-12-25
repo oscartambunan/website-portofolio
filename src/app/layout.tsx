@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Alex_Brush } from "next/font/google";
 import { siteMetadata } from "@/data/profile";
 import { LanguageProvider } from "@/context/LanguageContext";
-import SplashScreen from "@/components/ui/SplashScreen";
 import CursorAmbient from "@/components/ui/CursorAmbient";
 import "./globals.css";
 
@@ -105,7 +104,6 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#0d0d0d] text-white font-sans antialiased relative selection:bg-[#c5a059]/35 selection:text-[#0d0d0d]">
-        <SplashScreen />
         <CursorAmbient />
         <div className="relative z-10">
           <LanguageProvider>

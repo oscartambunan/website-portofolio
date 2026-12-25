@@ -46,8 +46,6 @@ export default function HeroSection() {
     if (prefersReduced) return;
 
     let played = false;
-    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
-    let cleanupListener: (() => void) | undefined;
 
     const ctx = gsap.context(() => {
       gsap.set('.hero-portrait', {
@@ -129,19 +127,10 @@ export default function HeroSection() {
           );
       };
 
-      const win = window as Window & { __odcSplashDone?: boolean };
-      if (win.__odcSplashDone) {
-        playEntrance();
-      } else {
-        window.addEventListener('odc:splash-done', playEntrance, { once: true });
-        cleanupListener = () => window.removeEventListener('odc:splash-done', playEntrance);
-        fallbackTimer = setTimeout(playEntrance, 1500);
-      }
+      playEntrance();
     }, container);
 
     return () => {
-      if (fallbackTimer) clearTimeout(fallbackTimer);
-      cleanupListener?.();
       ctx.revert();
     };
   }, []);
