@@ -13,13 +13,25 @@ export const projects: Project[] = [
       'Dokumentasi terpadu seluruh ekosistem private homelab: 6-node telemetry Homarr & Beszel, cluster bare-metal Proxmox VE, Cloudflare Zero-Trust Tunnel, Nextcloud Vault, dan AdGuard Home DNS.',
     purposeEn:
       'Unified private homelab architecture combining 6-node Homarr & Beszel telemetry, dual-node Proxmox VE virtualization, Cloudflare Zero-Trust Tunnel, Nextcloud Vault, and AdGuard Home DNS.',
-    imageUrl: '/images/projects/homelab-board.webp',
+    imageUrl: '/images/projects/odc-overview.webp',
     galleryImages: [
       {
-        url: '/images/projects/homelab-board.webp',
-        alt: 'OVPT Homelab Dashboard & Homarr',
-        tag: 'Homarr Command Center',
+        url: '/images/projects/odc-overview.webp',
+        alt: 'ODC Server Overview & 6-Node Telemetry Dashboard',
+        tag: 'ODC Overview',
         sectionId: 'telemetry',
+      },
+      {
+        url: '/images/projects/odc-deployments.webp',
+        alt: 'ODC Server Auto-Deploy & Instant Rollback Pipeline',
+        tag: 'ODC Deployments',
+        sectionId: 'telemetry',
+      },
+      {
+        url: '/images/projects/odc-logs.webp',
+        alt: 'ODC Server Live Nginx Logs & GeoIP Threat Filtering',
+        tag: 'ODC Logs & Security',
+        sectionId: 'networking',
       },
       {
         url: '/images/projects/beszel-telemetry.webp',
@@ -28,28 +40,10 @@ export const projects: Project[] = [
         sectionId: 'virtualization',
       },
       {
-        url: '/images/projects/beszel-monitor.webp',
-        alt: 'Beszel Live Resource Monitor',
-        tag: 'Beszel Node Monitor',
-        sectionId: 'telemetry',
-      },
-      {
         url: '/images/projects/cloudflare-tunnel.webp',
         alt: 'Cloudflare Zero-Trust Tunnel Analytics',
         tag: 'Cloudflare Tunnel',
         sectionId: 'networking',
-      },
-      {
-        url: '/images/projects/nextcloud-vault.webp',
-        alt: 'Nextcloud Private Cloud Vault',
-        tag: 'Nextcloud Vault',
-        sectionId: 'nextcloud',
-      },
-      {
-        url: '/images/projects/adguard-dns.webp',
-        alt: 'AdGuard Home Private DNS Dashboard',
-        tag: 'AdGuard Home DNS',
-        sectionId: 'dns',
       },
     ],
     technologies: [
