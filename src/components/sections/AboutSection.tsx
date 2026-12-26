@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Server, PieChart, ArrowUpRight } from 'lucide-react';
 import AnimatedSection from '@/components/ui/AnimatedSection';
 import SectionHeading from '@/components/ui/SectionHeading';
@@ -12,6 +14,8 @@ import {
   assetPieGradient,
   type CardId,
 } from '@/data/infrastructure';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const AboutSpecSheet = dynamic(() => import('@/components/sections/AboutSpecSheet'), {
   loading: () => (
@@ -53,6 +57,7 @@ export default function AboutSection() {
   const [expandedId, setExpandedId] = useState<CardId | null>(null);
   const [mobileSelectedId, setMobileSelectedId] = useState<CardId | null>(null);
   const desktopStageRef = useRef<HTMLDivElement>(null);
+  const introStageRef = useRef<HTMLDivElement>(null);
   const blockRefs = useRef<Record<CardId, HTMLDivElement | null>>({
     'hardware-systems': null,
     asset: null,
@@ -78,6 +83,125 @@ export default function AboutSection() {
     });
 
     return () => observer.disconnect();
+  }, []);
+
+  // Rock-solid, ZERO-pin entrance choreography (keeps CSS lg:sticky 100% bug-free!):
+  // Uses a dedicated pure-CSS sticky twin-card intro stage above the real sticky layout.
+  useEffect(() => {
+    const section = document.getElementById('infrastructure');
+    const introWrap = introStageRef.current;
+    if (!section) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.infra-seam-line',
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 95%',
+            end: 'top 42%',
+            scrub: 0.5,
+          },
+        }
+      );
+
+      mm.add('(min-width: 1024px)', () => {
+        if (introWrap) {
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: introWrap,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 0.65,
+            },
+          });
+
+          // 1) ONLY both pillar images zoom in side-by-side at center (no heading text)
+          tl.fromTo(
+            '.infra-intro-asset',
+            { opacity: 0, scale: 0.84, x: '22%' },
+            { opacity: 1, scale: 1, x: '10%', duration: 0.18, ease: 'power2.out' },
+            0
+          )
+            .fromTo(
+              '.infra-intro-hw',
+              { opacity: 0, scale: 0.84, x: '-22%' },
+              { opacity: 1, scale: 1, x: '-10%', duration: 0.18, ease: 'power2.out' },
+              0
+            )
+            // 2) Showcase 01: Hardware fades out right while Asset Management glides to exact left-0
+            .to(
+              '.infra-intro-hw',
+              { opacity: 0, scale: 0.9, x: '12%', duration: 0.18, ease: 'power2.inOut' },
+              0.24
+            )
+            .to(
+              '.infra-intro-asset',
+              { x: 0, duration: 0.2, ease: 'power3.inOut' },
+              0.24
+            )
+            .fromTo(
+              '.infra-intro-caption-asset',
+              { opacity: 0, x: 28 },
+              { opacity: 1, x: 0, duration: 0.16, ease: 'power2.out' },
+              0.3
+            )
+            // 3) Clean non-overlapping swap to 02. HARDWARE INFRASTRUCTURE at EXACT same left-0 slot
+            .to(
+              ['.infra-intro-asset', '.infra-intro-caption-asset'],
+              { opacity: 0, y: -14, duration: 0.12, ease: 'power2.in' },
+              0.52
+            )
+            .fromTo(
+              '.infra-intro-hw-stage',
+              { opacity: 0, y: 18, scale: 0.97 },
+              { opacity: 1, y: 0, scale: 1, duration: 0.14, ease: 'power2.out' },
+              0.66
+            )
+            .fromTo(
+              '.infra-intro-caption-hw',
+              { opacity: 0, x: 28 },
+              { opacity: 1, x: 0, duration: 0.14, ease: 'power2.out' },
+              0.66
+            )
+            // 4) Fade out smoothly right before the real sticky Asset Management tables
+            .to(
+              '.infra-intro-sticky',
+              { opacity: 0, y: -16, duration: 0.14, ease: 'power2.in' },
+              0.86
+            );
+        }
+
+        // Smooth reveal for the real desktop grid (never mutates sticky parent!)
+        gsap.fromTo(
+          '.infra-specs-col',
+          { opacity: 0.2, y: 36 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: desktopStageRef.current,
+              start: 'top 88%',
+              once: true,
+            },
+          }
+        );
+      });
+    }, section);
+
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
   }, []);
 
   useEffect(() => {
@@ -147,6 +271,11 @@ export default function AboutSection() {
       className="py-16 sm:py-20 lg:py-28 bg-[#0a0a0c]/75 relative overflow-x-clip border-b border-blue-200/[0.08]"
     >
       <span id="about" className="sr-only" aria-hidden="true" />
+      {/* Center-expanding gold seam accent bridging Hero -> Infrastructure */}
+      <span
+        aria-hidden="true"
+        className="infra-seam-line absolute top-0 inset-x-0 h-[2px] bg-[#c5a059]/75 origin-center pointer-events-none z-20"
+      />
 
       <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 relative z-10">
         <SectionHeading
@@ -182,17 +311,108 @@ export default function AboutSection() {
           )}
         </div>
 
-        {/* DESKTOP VIEW (>= lg): Sticky Left Image + Scrolling Right Editorial Content */}
+        {/* DESKTOP PURE-CSS STICKY INTRO STAGE (Zero GSAP pin -> Zero jump/sticky bug!) */}
+        <div ref={introStageRef} className="hidden lg:block relative h-[250vh] -mt-6 mb-10">
+          <div className="infra-intro-sticky sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden">
+            <div className="relative w-full max-w-[1160px] h-[clamp(300px,46vh,420px)] px-4">
+              {/* 01. Asset Management (anchored at exact left-0, glides cleanly from center) */}
+              <div className="infra-intro-asset absolute left-4 top-1/2 -translate-y-1/2 w-[calc(44%-1rem)] max-w-[460px] aspect-[4/3] rounded-2xl overflow-hidden bg-[#0d0d0d] shadow-[0_24px_60px_rgba(2,6,18,0.65)] ring-1 ring-inset ring-white/15 will-change-transform z-20">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={PILLARS[0].wallpaper}
+                  alt={PILLARS[0].title}
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-[#0d0d0d]/35" />
+                <div className="absolute bottom-5 left-5 right-5">
+                  <span className="text-xs font-bold tracking-[0.2em] text-[#c5a059] tabular-nums">
+                    01 / 02
+                  </span>
+                  <p className="text-lg font-bold text-white tracking-tight mt-0.5">
+                    {PILLARS[0].title}
+                  </p>
+                </div>
+              </div>
+
+              {/* 02. Hardware & Systems (paired right, fades out right) */}
+              <div className="infra-intro-hw absolute right-4 top-1/2 -translate-y-1/2 w-[calc(44%-1rem)] max-w-[460px] aspect-[4/3] rounded-2xl overflow-hidden bg-[#0d0d0d] shadow-[0_24px_60px_rgba(2,6,18,0.65)] ring-1 ring-inset ring-white/15 will-change-transform z-10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={PILLARS[1].wallpaper}
+                  alt={PILLARS[1].title}
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-[#0d0d0d]/35" />
+                <div className="absolute bottom-5 left-5 right-5">
+                  <span className="text-xs font-bold tracking-[0.2em] text-[#c5a059] tabular-nums">
+                    02 / 02
+                  </span>
+                  <p className="text-lg font-bold text-white tracking-tight mt-0.5">
+                    {PILLARS[1].title}
+                  </p>
+                </div>
+              </div>
+
+              {/* 02. Hardware & Systems (EXACT same left-4 anchor as Asset Management!) */}
+              <div
+                aria-hidden="true"
+                className="infra-intro-hw-stage pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-[calc(44%-1rem)] max-w-[460px] aspect-[4/3] rounded-2xl overflow-hidden bg-[#0d0d0d] shadow-[0_24px_60px_rgba(2,6,18,0.65)] ring-1 ring-inset ring-white/15 will-change-transform opacity-0 z-20"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={PILLARS[1].wallpaper}
+                  alt=""
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-[#0d0d0d]/35" />
+                <div className="absolute bottom-5 left-5 right-5">
+                  <span className="text-xs font-bold tracking-[0.2em] text-[#c5a059] tabular-nums">
+                    02 / 02
+                  </span>
+                  <p className="text-lg font-bold text-white tracking-tight mt-0.5">
+                    {PILLARS[1].title}
+                  </p>
+                </div>
+              </div>
+
+              {/* Caption 01: 01. ASSET MANAGEMENT */}
+              <div className="infra-intro-caption-asset pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-[48%] max-w-lg space-y-3 opacity-0">
+                <h3 className="text-2xl xl:text-3xl font-extrabold uppercase tracking-tight text-white">
+                  <span className="text-[#c5a059]">01.</span> ASSET MANAGEMENT
+                </h3>
+                <p className="text-sm xl:text-[15px] text-slate-300 leading-relaxed">
+                  {t(
+                    'Alokasi portofolio multi-aset dan tata kelola risiko, diikuti infrastruktur bare-metal on-premise.',
+                    'Multi-asset portfolio allocation and risk governance, followed by on-premise bare-metal infrastructure.'
+                  )}
+                </p>
+              </div>
+
+              {/* Caption 02: 02. HARDWARE INFRASTRUCTURE */}
+              <div className="infra-intro-caption-hw pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-[48%] max-w-lg space-y-3 opacity-0">
+                <h3 className="text-2xl xl:text-3xl font-extrabold uppercase tracking-tight text-white">
+                  <span className="text-[#c5a059]">02.</span> HARDWARE INFRASTRUCTURE
+                </h3>
+                <p className="text-sm xl:text-[15px] text-slate-300 leading-relaxed">
+                  {t(
+                    'Server bare-metal Proxmox VE, node pemantauan 24/7, penyimpanan mandiri, dan Cloudflare Zero-Trust Tunnel.',
+                    'Bare-metal Proxmox VE servers, 24/7 telemetry nodes, self-hosted storage, and Cloudflare Zero-Trust Tunnels.'
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* DESKTOP VIEW (>= lg): Pure Sticky Left Image + Scrolling Right Editorial Content */}
         <div
           ref={desktopStageRef}
-          className="hidden lg:grid lg:grid-cols-12 gap-16 items-start will-change-transform"
+          className="hidden lg:grid lg:grid-cols-12 gap-16 items-start relative"
         >
           {/* LEFT: Stationary Sticky Image Showcase */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 relative z-30">
             <div
-              data-anim="clip-img"
-              style={{ '--anim-delay': '120ms' } as React.CSSProperties}
-              className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#0d0d0d] shadow-[0_24px_60px_rgba(2,6,18,0.6)]"
+              className="infra-sticky-visual relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#0d0d0d] shadow-[0_24px_60px_rgba(2,6,18,0.6)] will-change-transform"
             >
               {PILLARS.map((pillar) => (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -221,7 +441,7 @@ export default function AboutSection() {
               </div>
             </div>
 
-            <div className="flex items-center gap-6 mt-5 pt-4 border-t border-blue-200/[0.1]">
+            <div className="infra-sticky-meta flex items-center gap-6 mt-5 pt-4 border-t border-blue-200/[0.1]">
               {PILLARS.map((p) => {
                 const isActive = activeId === p.id;
                 return (
@@ -244,7 +464,7 @@ export default function AboutSection() {
             </div>
 
             {activeId === 'asset' && (
-              <div className="mt-7 pt-6 border-t border-blue-200/[0.1] animate-blurIn flex items-center gap-6">
+              <div className="infra-sticky-meta mt-7 pt-6 border-t border-blue-200/[0.1] animate-blurIn flex items-center gap-6">
                 <div
                   className="w-28 h-28 rounded-full shrink-0 border border-white/15 shadow-lg"
                   style={{ background: assetPieGradient }}
@@ -268,7 +488,7 @@ export default function AboutSection() {
           </div>
 
           {/* RIGHT: Scrolling Editorial Spec Blocks */}
-          <div className="lg:col-span-7 space-y-24">
+          <div className="infra-specs-col lg:col-span-7 space-y-24 will-change-transform">
             {PILLARS.map((pillar) => {
               const Icon = pillar.icon;
               const sheet = INFRA_SHEETS[pillar.id];
