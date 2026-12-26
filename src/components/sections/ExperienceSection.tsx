@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { ExternalLink } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -11,9 +11,21 @@ import { useLanguage } from '@/context/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const subscribeNoop = () => () => {};
+const getTenureSnapshot = () => {
+  const now = new Date();
+  return Math.max(1, (now.getFullYear() - 2026) * 12 + (now.getMonth() - 5) + 1);
+};
+const getServerTenureSnapshot = () => 7;
+
 export default function ExperienceSection() {
   const { t } = useLanguage();
   const listRef = useRef<HTMLDivElement>(null);
+  const tenureMonths = useSyncExternalStore(
+    subscribeNoop,
+    getTenureSnapshot,
+    getServerTenureSnapshot
+  );
 
   useEffect(() => {
     const list = listRef.current;
@@ -150,7 +162,7 @@ export default function ExperienceSection() {
                 </div>
 
                 <p className="text-xs text-slate-400 font-mono mt-1">
-                  {education.yearRange} <span className="text-slate-500">·</span> Depok, West Java, Indonesia <span className="text-slate-500">·</span> {t('Di Lokasi', 'On-site')}
+                  {t('2024 – Sekarang', '2024 – Present')} <span className="text-slate-500">·</span> {t('Depok, Jawa Barat, Indonesia', 'Depok, West Java, Indonesia')} <span className="text-slate-500">·</span> {t('Di Lokasi', 'On-site')}
                 </p>
 
                 <p className="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -191,7 +203,7 @@ export default function ExperienceSection() {
                 </div>
 
                 <p className="text-xs text-slate-400 font-mono mt-1">
-                  {t('Jun 2026 – Sekarang', 'Jun 2026 – Present')} <span className="text-slate-500">·</span> {t('5 bln', '5 mos')} <span className="text-slate-500">·</span> Depok, West Java, Indonesia <span className="text-slate-500">·</span> {t('Di Lokasi', 'On-site')}
+                  {t('Jun 2026 – Sekarang', 'Jun 2026 – Present')} <span className="text-slate-500">·</span> {t(`${tenureMonths} bln`, `${tenureMonths} mos`)} <span className="text-slate-500">·</span> {t('Depok, Jawa Barat, Indonesia', 'Depok, West Java, Indonesia')} <span className="text-slate-500">·</span> {t('Di Lokasi', 'On-site')}
                 </p>
 
                 <p className="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -220,7 +232,7 @@ export default function ExperienceSection() {
                 </h3>
 
                 <div className="text-xs sm:text-sm font-semibold text-slate-200 mt-0.5">
-                  {t('Organisasi Mahasiswa', 'Student Organization')} <span className="text-slate-400 font-normal">· Depok, West Java, Indonesia</span>
+                  {t('Organisasi Mahasiswa', 'Student Organization')} <span className="text-slate-400 font-normal">· {t('Depok, Jawa Barat, Indonesia', 'Depok, West Java, Indonesia')}</span>
                 </div>
 
                 <div className="exp-timeline-nested relative pl-6 sm:pl-7 mt-5 space-y-7 before:absolute before:left-2 before:top-2 before:bottom-3 before:w-[2px] before:bg-blue-400/30">
@@ -237,7 +249,7 @@ export default function ExperienceSection() {
                     </div>
 
                     <p className="text-xs text-slate-400 font-mono mt-1">
-                      {t('Jun 2026 – Sekarang', 'Jun 2026 – Present')} <span className="text-slate-500">·</span> {t('5 bln', '5 mos')} <span className="text-slate-500">·</span> Depok, West Java <span className="text-slate-500">·</span> {t('Di Lokasi', 'On-site')}
+                      {t('Jun 2026 – Sekarang', 'Jun 2026 – Present')} <span className="text-slate-500">·</span> {t(`${tenureMonths} bln`, `${tenureMonths} mos`)} <span className="text-slate-500">·</span> {t('Depok, Jawa Barat', 'Depok, West Java')} <span className="text-slate-500">·</span> {t('Di Lokasi', 'On-site')}
                     </p>
 
                     <ul className="mt-2.5 space-y-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed list-disc list-outside pl-4 sm:pl-5">
@@ -254,7 +266,7 @@ export default function ExperienceSection() {
                     </h4>
 
                     <p className="text-xs text-slate-400 font-mono mt-1">
-                      {t('Mei 2026 – Jun 2026', 'May 2026 – Jun 2026')} <span className="text-slate-500">·</span> {t('2 bln', '2 mos')} <span className="text-slate-500">·</span> Depok, West Java <span className="text-slate-500">·</span> {t('Di Lokasi', 'On-site')}
+                      {t('Mei 2026 – Jun 2026', 'May 2026 – Jun 2026')} <span className="text-slate-500">·</span> {t('2 bln', '2 mos')} <span className="text-slate-500">·</span> {t('Depok, Jawa Barat', 'Depok, West Java')} <span className="text-slate-500">·</span> {t('Di Lokasi', 'On-site')}
                     </p>
 
                     <ul className="mt-2.5 space-y-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed list-disc list-outside pl-4 sm:pl-5">

@@ -273,7 +273,10 @@ export default function GallerySection({ initialImages }: GallerySectionProps) {
                   key={img}
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
-                  aria-label={`Lihat foto ${idx + 1}: ${getPhotoTitle(img)}`}
+                  aria-label={t(
+                    `Lihat foto ${idx + 1}: ${getPhotoTitle(img)}`,
+                    `View photo ${idx + 1}: ${getPhotoTitle(img)}`
+                  )}
                   aria-selected={idx === currentIndex}
                   role="tab"
                   className={`h-1.5 rounded-full transition-[width,background-color] duration-300 cursor-pointer ${idx === currentIndex ? 'w-6 bg-[#c5a059]' : 'w-1.5 bg-blue-200/25 hover:bg-blue-200/45'

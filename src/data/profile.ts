@@ -8,7 +8,7 @@ export const profile: Profile = {
   location: 'Indonesia',
   email: 'oss.tam1137@gmail.com',
   linkedIn: 'https://www.linkedin.com/in/haioscartambunan',
-  github: null, // TODO: Add GitHub URL when available
+  github: 'https://github.com/oscartambunan',
   instagram: 'https://instagram.com/oss_tam',
   cvUrl: '/pdf/CV_OSCAR_VICTORIOUS_PUTRA_TAMBUNAN_ATS.pdf',
   socialLinks: [
@@ -19,16 +19,16 @@ export const profile: Profile = {
       icon: 'Linkedin',
     },
     {
+      platform: 'GitHub',
+      url: 'https://github.com/oscartambunan',
+      label: 'GitHub Profile',
+      icon: 'Github',
+    },
+    {
       platform: 'Instagram',
       url: 'https://instagram.com/oss_tam',
       label: 'Instagram Profile',
       icon: 'Instagram',
-    },
-    {
-      platform: 'GitHub',
-      url: null, // TODO: Add GitHub URL when available
-      label: 'GitHub Profile',
-      icon: 'Github',
     },
     {
       platform: 'Email',

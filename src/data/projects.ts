@@ -920,7 +920,7 @@ location /_next/static/ {
     slug: 'martha-eco-infrastructure',
     category: 'fullstack',
     iconUrl: '/images/logos/martha.avif',
-    name: 'Mertha / Too Good To Be Waste (Food Waste Platform)',
+    name: 'Mertha / Too Good To Waste (Food Waste Platform)',
     nameEn: 'Mertha (Food Waste Mitigation Platform)',
     purpose:
       'Platform mobile-first pengurangan limbah makanan berbasis Next.js 16 dan Supabase yang menghubungkan merchant surplus makanan dengan pembeli lokal melalui peta lokasi, manajemen pesanan 7 status, dan deteksi refund berbasis AI.',
@@ -949,7 +949,7 @@ location /_next/static/ {
     links: [{ type: 'live', url: '/martha', label: 'Lihat Halaman Detail Mertha' }],
     caseStudy: {
       overview:
-        'Mertha (dikembangkan dari konsep Too Good To Be Waste) adalah aplikasi web mobile-first yang dirancang untuk menekan limbah makanan harian dengan mempertemukan merchant kuliner yang memiliki stok surplus menjelang jam tutup dengan pembeli lokal dengan harga lebih terjangkau.\n\nAplikasi dibangun menggunakan Next.js 16 App Router, React 19, Tailwind CSS v4, Embla Carousel, serta Supabase SSR (Auth + PostgreSQL dengan Row-Level Security) untuk menjamin keamanan akses data pengguna dan merchant.',
+        'Mertha (dikembangkan dari konsep Too Good To Waste) adalah aplikasi web mobile-first yang dirancang untuk menekan limbah makanan harian dengan mempertemukan merchant kuliner yang memiliki stok surplus menjelang jam tutup dengan pembeli lokal dengan harga lebih terjangkau.\n\nAplikasi dibangun menggunakan Next.js 16 App Router, React 19, Tailwind CSS v4, Embla Carousel, serta Supabase SSR (Auth + PostgreSQL dengan Row-Level Security) untuk menjamin keamanan akses data pengguna dan merchant.',
       problem:
         'Banyak toko roti, kafe, dan restoran masih memiliki makanan layak konsumsi yang tidak terjual di akhir hari. Tanpa saluran distribusi yang cepat dan praktis, surplus tersebut terbuang dan menimbulkan kerugian finansial sekaligus dampak lingkungan.',
       role: 'Full-Stack Developer & Technical Lead',

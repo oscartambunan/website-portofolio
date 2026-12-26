@@ -27,6 +27,7 @@ interface RelatedLink {
 interface TopStoryContent {
   titleId: string;
   titleEn: string;
+  highlights?: { value: string; labelId: string; labelEn: string }[];
   paragraphsId: string[];
   paragraphsEn: string[];
   extraLinks?: RelatedLink[];
@@ -36,20 +37,25 @@ const TOP_STORIES: Partial<Record<(typeof TOP_SLUGS)[number], TopStoryContent>> 
   'ovpt-private-homelab-infrastructure': {
     titleId: 'Homelab',
     titleEn: 'Homelab',
+    highlights: [
+      { value: '6/6', labelId: 'Node Aktif', labelEn: 'Active Nodes' },
+      { value: '332', labelId: 'Service Sistem', labelEn: 'System Services' },
+      { value: '164d', labelId: 'Rekor Uptime', labelEn: 'Peak Uptime' },
+      { value: '17', labelId: 'Layanan Terpantau', labelEn: 'Tracked Services' },
+    ],
     paragraphsId: [
-      'Saya merancang, membangun, dan mengoperasikan sendiri ekosistem server bare-metal sekaligus pusat kendali pribadi bernama ODC Server (odc.oscartambunan.my.id) dari nol tanpa menyewa VPS cloud komersial. Fondasinya berdiri di atas cluster virtualisasi dual-node Proxmox VE (PVE-01 & PVE-02) yang mengisolasi VM KVM dan container LXC untuk beban kerja 24/7. Hingga saat ini, sistem tersebut memantau 6 dari 6 node aktif (aaPanel, AdGuard, Beszel, Nextcloud, PVE-01, dan PVE-02) dengan total 332 service sistem berjalan dan rekor uptime mencapai 164 hari tanpa henti pada node Beszel serta PVE-02, 155 hari di AdGuard, dan 80 hari di aaPanel.',
-      'Di dalam dashboard odc.oscartambunan.my.id, fitur Overview menyajikan pemantauan real-time berbasis Beszel (cache 10 detik) lengkap dengan metrik CPU, load average, RAM/disk pressure Top 5, trafik jaringan, suhu perangkat keras, peringatan otomatis (Top Firing Alerts), pendeteksi layanan turun (Services Down), tombol Global Maintenance Mode, dan command palette cepat (Ctrl+K). Selain itu, modul Service Launcher mengelola 17 layanan sekaligus dalam satu layar lengkap dengan pemantauan latensi HTTP (standar p95 < 500 ms), salin perintah SSH sekali klik, serta kontrol Log Reader per aplikasi.',
-      'Untuk otomasi rilis produksi, fitur Deployments pada odc.oscartambunan.my.id menyediakan pipeline auto-deploy berbasis symlink lengkap dengan tombol Deploy Now, jeda sementara (Pause Auto), riwayat commit SHA, pembaca log build, serta fitur instant rollback lintas aplikasi. Dari 2 aplikasi yang sudah terhubung penuh ke pipeline auto-deploy (Portfolio Web dan Arumpuspa), sistem menyimpan 6 versi rilis siap pulih seketika tanpa downtime. Sementara itu, fitur Logs & Pengecualian IP menampilkan aliran Nginx access log dan event aplikasi secara langsung lengkap dengan geolokasi IP (GeoIP), filter sumber dan status HTTP, daftar whitelist/pengecualian IP, serta tombol Ignore untuk menyaring noise maupun mendeteksi percobaan pemindaian otomatis seperti probe /wp dari berbagai negara tanpa mengubah raw log asli Nginx.',
-      'Pencapaian terbesar dari infrastruktur mandiri ini adalah mengoperasikan banyak website dan layanan produksi nyata dalam satu atap dengan efisiensi penuh: mulai dari portofolio oscartambunan.my.id, Saring Opini (platform AI anti-hoax), RS Jiwa Digital Clinic, UGFields SportArena, Arumpuspa, Pesona Tari, Realfoodku, hingga penyimpanan awan pribadi Nextcloud dan penyaring DNS jaringan lokal AdGuard Home. Di sisi keamanan, seluruh trafik publik (lebih dari 50 IP publik unik terpantau) dialirkan melalui Cloudflare Zero-Trust Tunnel terenkripsi tanpa membuka satu pun port masuk pada router rumah, sehingga membuktikan kemampuan end-to-end mulai dari perangkat keras fisik, virtualisasi, CI/CD, observabilitas, hingga keamanan produksi.',
+      'Merancang dan mengoperasikan sendiri cluster server bare-metal dual-node Proxmox VE (PVE-01 & PVE-02) beserta command center ODC Server dari nol tanpa menyewa VPS cloud komersial. Enam node aktif (aaPanel, AdGuard, Beszel, Nextcloud, PVE-01, PVE-02) berjalan 24/7 dengan rekor uptime hingga 164 hari.',
+      'Dashboard Overview & Service Launcher menampilkan telemetri Beszel real-time (cache 10s), peringatan otomatis (Top Firing Alerts & Services Down), RAM/disk pressure Top 5, suhu node, latensi HTTP (p95 < 500 ms), mode Global Maintenance, command palette (Ctrl+K), dan salin SSH sekali klik.',
+      'Modul Deployments menjalankan pipeline auto-deploy symlink (Deploy Now, Pause Auto, riwayat SHA, log build, dan instant rollback) untuk 2 aplikasi terkelola dengan 6 saved releases. Modul Logs & Security menyaring live Nginx access log, GeoIP, 4 aturan whitelist IP, dan probe bot otomatis (/wp) tanpa mengubah raw log asli.',
+      'Seluruh trafik publik (50+ IP publik unik terpantau) melewati Cloudflare Zero-Trust Tunnel terenkripsi dengan 0 port masuk terbuka pada router, menampung aplikasi produksi seperti oscartambunan.my.id, Saring Opini, RS Jiwa Digital Clinic, UGFields, Arumpuspa, Pesona Tari, Realfoodku, Nextcloud, dan AdGuard Home.',
     ],
     paragraphsEn: [
-      'I designed, built, and self-operated a bare-metal server ecosystem alongside a custom command center called ODC Server (odc.oscartambunan.my.id) from the ground up without relying on paid cloud VPS providers. Its foundation runs on a dual-node Proxmox VE virtualization cluster (PVE-01 & PVE-02) isolating KVM virtual machines and LXC containers for 24/7 operation. Today it monitors 6 of 6 active nodes (aaPanel, AdGuard, Beszel, Nextcloud, PVE-01, and PVE-02), tracking 332 system services with continuous uptimes reaching 164 days on Beszel and PVE-02, 155 days on AdGuard, and 80 days on aaPanel.',
-      'Inside odc.oscartambunan.my.id, the Overview console delivers real-time Beszel telemetry (10-second cache) covering CPU usage, load averages, Top 5 RAM/disk pressure, network throughput, hardware thermals, Top Firing Alerts, automatic Services Down detection, a Global Maintenance Mode toggle, and a quick Ctrl+K command palette. Alongside it, the built-in Service Launcher tracks 17 services in one view with live HTTP latency benchmarks (p95 < 500 ms), one-click SSH copy, and per-service Log Reader switches.',
-      'For production delivery, the Deployments module powers an automated symlink deployment pipeline with Deploy Now, Pause Auto timers, commit SHA release history, live deploy logs, and instant cross-app rollback. Across 2 managed auto-deploy applications (Portfolio Web and Arumpuspa), 6 saved releases remain ready for zero-downtime recovery. Meanwhile, the Logs & IP Exclusion module streams live Nginx access logs and app events with GeoIP tracking, source and status filtering, 4 IP whitelist rules, and one-click Ignore controls to filter automated bots and probes such as /wp scans from multiple countries without altering Nginx raw logs.',
-      'The core achievement of owning this self-hosted infrastructure is running multiple live production web applications under one roof at minimal cost: oscartambunan.my.id, Saring Opini (AI anti-hoax platform), RS Jiwa Digital Clinic, UGFields SportArena, Arumpuspa, Pesona Tari, Realfoodku, plus private Nextcloud storage and AdGuard Home DNS filtering. Every external request (50+ unique public IPs monitored) enters strictly through encrypted Cloudflare Zero-Trust Tunnels with zero open inbound router ports, proving end-to-end ownership from bare-metal hardware and virtualization to CI/CD, observability, and production security.',
+      'Designed and operated a bare-metal dual-node Proxmox VE cluster (PVE-01 & PVE-02) alongside a custom ODC Server command center from scratch without paid cloud VPS providers. Six active nodes (aaPanel, AdGuard, Beszel, Nextcloud, PVE-01, PVE-02) run 24/7 with uptimes up to 164 days.',
+      'The Overview & Service Launcher deliver live Beszel telemetry (10s cache), Top Firing Alerts, Services Down detection, Top 5 RAM/disk pressure, hardware thermals, HTTP latency benchmarks (p95 < 500 ms), Global Maintenance Mode, Ctrl+K palette, and one-click SSH copy.',
+      'The Deployments module automates symlink releases (Deploy Now, Pause Auto, SHA history, live logs, instant rollback) across 2 managed apps with 6 saved releases. Logs & Security stream live Nginx access logs, GeoIP lookups, 4 IP whitelist rules, and automated bot probe filtering (/wp) without altering raw logs.',
+      'All public traffic (50+ unique public IPs monitored) enters strictly through encrypted Cloudflare Zero-Trust Tunnels with 0 open inbound router ports, hosting live apps including oscartambunan.my.id, Saring Opini, RS Jiwa Digital Clinic, UGFields, Arumpuspa, Pesona Tari, Realfoodku, Nextcloud, and AdGuard Home.',
     ],
     extraLinks: [
-      { label: 'odc.oscartambunan.my.id', href: 'https://odc.oscartambunan.my.id', external: true },
       { label: 'oscartambunan.my.id', href: 'https://oscartambunan.my.id', external: true },
       { label: 'rs-jiwa.oscartambunan.my.id', href: 'https://rs-jiwa.oscartambunan.my.id', external: true },
       { label: 'ugfields.oscartambunan.my.id', href: 'https://ugfields.oscartambunan.my.id', external: true },
@@ -265,6 +271,25 @@ function TopProjectRow({
           </h3>
         </div>
 
+        {/* Scannable Key Metrics Strip */}
+        {story?.highlights && story.highlights.length > 0 && (
+          <div className="top-story-para grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            {story.highlights.map((item) => (
+              <div
+                key={item.labelEn}
+                className="rounded-xl bg-[#111114] border border-white/[0.1] px-3 py-2.5"
+              >
+                <p className="text-lg sm:text-xl font-extrabold font-mono text-[#c5a059] leading-none">
+                  {item.value}
+                </p>
+                <p className="text-[10.5px] sm:text-[11px] text-slate-400 mt-1 leading-tight">
+                  {language === 'en' ? item.labelEn : item.labelId}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* Substantial Story Paragraphs */}
         <div className="space-y-4 sm:space-y-5">
           {paragraphs.map((para, pIdx) => (
@@ -301,18 +326,24 @@ function TopProjectRow({
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
 
-            {uniqueLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-[#d8b774] border-b border-white/20 hover:border-[#d8b774] pb-0.5 transition-colors"
-              >
-                <span>{link.label}</span>
-                {link.external && <ExternalLink className="w-3 h-3 opacity-75" />}
-              </a>
-            ))}
+            {uniqueLinks.map((link) => {
+              const displayLabel =
+                language === 'en'
+                  ? link.label.replace(/^Kunjungi\s+/i, 'Visit ')
+                  : link.label;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-[#d8b774] border-b border-white/20 hover:border-[#d8b774] pb-0.5 transition-colors"
+                >
+                  <span>{displayLabel}</span>
+                  {link.external && <ExternalLink className="w-3 h-3 opacity-75" />}
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -471,7 +502,7 @@ export default function ProjectsSection({ projects }: { projects: ProjectSummary
         {otherProjects.length > 0 && (
           <div className="more-projects-wrap will-change-transform origin-top">
             <SectionHeading
-              title={t('Many More', 'Many More')}
+              title={t('Proyek Lainnya', 'Many More')}
               subtitle={t(
                 `${String(otherProjects.length).padStart(2, '0')} proyek lainnya yang pernah dibangun.`,
                 `${String(otherProjects.length).padStart(2, '0')} additional projects built.`

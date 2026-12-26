@@ -108,7 +108,7 @@ export default function ContactSection() {
                 {t('Lokasi', 'Location')}
               </p>
               <p className="text-xs sm:text-sm text-slate-300">
-                Depok, West Java, Indonesia
+                {t('Depok, Jawa Barat, Indonesia', 'Depok, West Java, Indonesia')}
               </p>
             </div>
           </div>
@@ -147,6 +147,7 @@ export default function ContactSection() {
                   type="text"
                   id="contact-name"
                   name="name"
+                  autoComplete="name"
                   value={formData.name}
                   onChange={handleInputChange}
                   required
@@ -166,6 +167,7 @@ export default function ContactSection() {
                   type="email"
                   id="contact-email"
                   name="email"
+                  autoComplete="email"
                   value={formData.email}
                   onChange={handleInputChange}
                   required
@@ -186,6 +188,7 @@ export default function ContactSection() {
                 type="text"
                 id="contact-subject"
                 name="subject"
+                autoComplete="off"
                 value={formData.subject}
                 onChange={handleInputChange}
                 placeholder={t(
@@ -206,6 +209,7 @@ export default function ContactSection() {
               <textarea
                 id="contact-message"
                 name="message"
+                autoComplete="off"
                 value={formData.message}
                 onChange={handleInputChange}
                 required
@@ -300,6 +304,16 @@ export default function ContactSection() {
                   className="hover:text-[#d8b774] transition-colors"
                 >
                   Instagram
+                </a>
+              </li>
+              <li>
+                <a
+                  href={profile.github || 'https://github.com/oscartambunan'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#d8b774] transition-colors"
+                >
+                  GitHub
                 </a>
               </li>
               <li>

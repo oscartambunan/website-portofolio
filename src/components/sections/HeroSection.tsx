@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { profile } from '@/data/profile';
@@ -13,6 +13,11 @@ const SOCIAL_LINKS = [
     name: 'LinkedIn',
     href: profile.linkedIn,
     icon: `${DASHBOARD_ICONS_CDN}/svg/linkedin.svg`,
+  },
+  {
+    name: 'GitHub',
+    href: profile.github || 'https://github.com/oscartambunan',
+    icon: `${DASHBOARD_ICONS_CDN}/svg/github-light.svg`,
   },
   {
     name: 'Email',
@@ -28,15 +33,7 @@ const SOCIAL_LINKS = [
 
 export default function HeroSection() {
   const { t } = useLanguage();
-  const [roleIndex, setRoleIndex] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % 2);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     const container = heroRef.current;
@@ -169,27 +166,15 @@ export default function HeroSection() {
               </span>
             </h1>
 
-            <div className="hero-role min-h-[3rem] sm:min-h-[2.25rem] flex items-center justify-center lg:justify-start mb-4">
-              <p
-                key={roleIndex}
-                className="text-base sm:text-xl font-medium text-white max-w-xl leading-snug animate-blurIn"
-              >
-                {roleIndex === 0 ? (
-                  <>
-                    Junior Full-Stack Developer{' '}
-                    <span className="font-normal text-slate-300">
-                      &amp; DevOps Engineer
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span className="font-medium text-white">Hamoraon</span>{' '}
-                    <span className="text-[#c5a059] font-normal">-</span>{' '}
-                    <span className="font-medium text-white">Hagabeon</span>{' '}
-                    <span className="text-[#c5a059] font-normal">-</span>{' '}
-                    <span className="font-medium text-white">Hasangapon</span>
-                  </>
-                )}
+            <div className="hero-role flex flex-col items-center lg:items-start gap-1.5 mb-5">
+              <p className="text-base sm:text-xl font-semibold text-white max-w-xl leading-snug">
+                Junior Full-Stack Developer{' '}
+                <span className="font-normal text-slate-300">
+                  &amp; Bare-Metal / Cloud Infrastructure
+                </span>
+              </p>
+              <p className="text-xs sm:text-sm font-mono tracking-wide text-[#d8b774]">
+                Hamoraon <span className="text-slate-500">·</span> Hagabeon <span className="text-slate-500">·</span> Hasangapon
               </p>
             </div>
 
